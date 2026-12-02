@@ -9,7 +9,6 @@ import androidx.annotation.RequiresExtension
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.DistanceRecord
@@ -28,9 +27,6 @@ class MainActivity : AppCompatActivity() {
     private val permissions = setOf(
         HealthPermission.getReadPermission(StepsRecord::class),
         HealthPermission.getWritePermission(StepsRecord::class),
-
-        HealthPermission.getReadPermission(HeartRateRecord::class as KClass<out Record>),
-        HealthPermission.getWritePermission(HeartRateRecord::class as KClass<out Record>),
 
         HealthPermission.getReadPermission(OxygenSaturationRecord::class),
         HealthPermission.getWritePermission(OxygenSaturationRecord::class),
@@ -55,8 +51,6 @@ class MainActivity : AppCompatActivity() {
         Log.d("HC", "Concedidas: $granted")
         Log.d("HC", "Negadas: ${permissions - granted}")
     }
-
-    @RequiresExtension(extension = Build.VERSION_CODES.UPSIDE_DOWN_CAKE, version = 7)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -65,12 +59,6 @@ class MainActivity : AppCompatActivity() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
-        }
-
-        if (HealthConnectClient.getSdkStatus(this) == HealthConnectClient.SDK_AVAILABLE) {
-            requestPermissions.launch(permissions)
-        } else {
-            Log.d("HC", "Health Connect indisponível")
         }
     }
 }
