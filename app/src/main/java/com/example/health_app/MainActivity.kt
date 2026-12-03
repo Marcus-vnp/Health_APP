@@ -32,14 +32,6 @@ import java.time.temporal.ChronoUnit
 import kotlin.reflect.KClass
 import kotlin.math.roundToInt
 
-/**
- * Tela principal (LAUNCHER).
- * - Ao abrir, confirma se o Health Connect está disponível e se todas as permissões foram concedidas.
- *   Se não, redireciona para a OnboardingActivity.
- * - Enquanto estiver visível, consulta a API de mudanças do Health Connect a cada
- *   [CHANGES_POLL_INTERVAL_MS]. Se algum dos 4 tipos de dado mudou, relê tudo na hora.
- *   Como garantia extra, faz uma releitura completa a cada [FULL_REFRESH_INTERVAL_MS].
- */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvSteps: TextView
@@ -58,8 +50,6 @@ class MainActivity : AppCompatActivity() {
         tvSleep = findViewById(R.id.tvSleep)
         tvOxygen = findViewById(R.id.tvOxygen)
 
-        // Roda só enquanto a Activity está visível (STARTED); pausa em background
-        // e recomeça (com nova checagem de permissões) quando o usuário volta.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 var lastFullRefresh = 0L // força leitura imediata ao abrir/voltar
@@ -72,7 +62,7 @@ class MainActivity : AppCompatActivity() {
 
                     val client = HealthConnectClient.getOrCreate(this@MainActivity)
 
-                    // Se a checagem de mudanças falhar, assume que mudou (lê de qualquer forma).
+                    // Se a checagem de mudanças falhar, assume que mudou
                     val changed = safe { hasNewChanges(client) } ?: true
                     val now = SystemClock.elapsedRealtime()
                     val fullRefreshDue = now - lastFullRefresh >= FULL_REFRESH_INTERVAL_MS
@@ -88,8 +78,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ---------- Verificação de acesso ----------
-
     private suspend fun hasAccess(): Boolean {
         if (HealthConnectClient.getSdkStatus(this) != HealthConnectClient.SDK_AVAILABLE) return false
         val granted = HealthConnectClient.getOrCreate(this)
@@ -103,13 +91,6 @@ class MainActivity : AppCompatActivity() {
         finish()
     }
 
-    // ---------- Detecção de mudanças ----------
-
-    /**
-     * Pergunta ao Health Connect se algum dos 4 tipos de dado mudou desde a última consulta.
-     * É uma chamada leve, por isso pode ser feita com frequência.
-     * Retorna true se houve mudança (ou se é a primeira consulta).
-     */
     private suspend fun hasNewChanges(client: HealthConnectClient): Boolean {
         var token = changesToken
         if (token == null) {
@@ -133,10 +114,7 @@ class MainActivity : AppCompatActivity() {
         return changed
     }
 
-    // ---------- Leitura dos dados ----------
-
     private suspend fun refreshData(client: HealthConnectClient) {
-        // Cada leitura é independente: se uma falhar, as outras continuam aparecendo.
         val steps = safe { readStepsToday(client) }
         val heartRate = safe { readLatestHeartRate(client) }
         val sleep = safe { readLatestSleep(client) }
@@ -147,8 +125,6 @@ class MainActivity : AppCompatActivity() {
         tvSleep.text = sleep?.let { formatDuration(it) } ?: PLACEHOLDER
         tvOxygen.text = oxygen?.toString() ?: PLACEHOLDER
     }
-
-    /** Total de passos de hoje (00:00 até agora). */
     private suspend fun readStepsToday(client: HealthConnectClient): Long {
         val startOfDay = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
         val result = client.aggregate(
@@ -160,7 +136,6 @@ class MainActivity : AppCompatActivity() {
         return result[StepsRecord.COUNT_TOTAL] ?: 0L
     }
 
-    /** Última amostra de frequência cardíaca (bpm) dos últimos 7 dias. */
     private suspend fun readLatestHeartRate(client: HealthConnectClient): Long? {
         val response = client.readRecords(
             ReadRecordsRequest(
@@ -176,7 +151,6 @@ class MainActivity : AppCompatActivity() {
             ?.beatsPerMinute
     }
 
-    /** Duração da sessão de sono mais recente (últimos 3 dias). */
     private suspend fun readLatestSleep(client: HealthConnectClient): Duration? {
         val response = client.readRecords(
             ReadRecordsRequest(
@@ -190,7 +164,6 @@ class MainActivity : AppCompatActivity() {
         return Duration.between(session.startTime, session.endTime)
     }
 
-    /** Última medição de saturação de oxigênio (%) dos últimos 7 dias. */
     private suspend fun readLatestOxygen(client: HealthConnectClient): Int? {
         val response = client.readRecords(
             ReadRecordsRequest(
@@ -203,8 +176,6 @@ class MainActivity : AppCompatActivity() {
         return response.records.firstOrNull()?.percentage?.value?.roundToInt()
     }
 
-    // ---------- Helpers ----------
-
     private fun lastDays(days: Long): TimeRangeFilter {
         val now = Instant.now()
         return TimeRangeFilter.between(now.minus(days, ChronoUnit.DAYS), now)
@@ -216,7 +187,6 @@ class MainActivity : AppCompatActivity() {
         return "${hours}h ${minutes}min"
     }
 
-    /** Executa a leitura e devolve null em caso de erro (sem engolir o cancelamento da coroutine). */
     private inline fun <T> safe(block: () -> T): T? =
         try {
             block()
@@ -228,8 +198,8 @@ class MainActivity : AppCompatActivity() {
         }
 
     private companion object {
-        const val CHANGES_POLL_INTERVAL_MS = 3_000L    // consulta leve de mudanças
-        const val FULL_REFRESH_INTERVAL_MS = 60_000L   // releitura completa de garantia
+        const val CHANGES_POLL_INTERVAL_MS = 3_000L    // consulta a cada 3 sec
+        const val FULL_REFRESH_INTERVAL_MS = 60_000L   // consulta a cada 1 min
         const val PLACEHOLDER = "--"
 
         val TRACKED_TYPES: Set<KClass<out Record>> = setOf(
