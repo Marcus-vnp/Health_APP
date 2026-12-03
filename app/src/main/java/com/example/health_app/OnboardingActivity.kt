@@ -19,11 +19,7 @@ import kotlinx.coroutines.launch
 
 class OnboardingActivity : AppCompatActivity() {
 
-    private val requiredPermissions: Set<String> = setOf(
-        HealthPermission.getReadPermission(StepsRecord::class),
-        HealthPermission.getReadPermission(HeartRateRecord::class),
-        HealthPermission.getReadPermission(SleepSessionRecord::class),
-    )
+    private val requiredPermissions: Set<String> = HealthConfig.REQUIRED_PERMISSIONS
 
     private enum class State { NOT_INSTALLED, UPDATE_REQUIRED, NEEDS_PERMISSION }
 

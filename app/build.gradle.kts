@@ -50,4 +50,8 @@ dependencies {
     // Kotlin + coroutines (Workers)
     implementation("androidx.work:work-runtime-ktx:${work_version}")
 
+    // Recursos adicionais do Kotlin
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
+
+
 }

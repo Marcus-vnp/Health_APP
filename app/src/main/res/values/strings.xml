@@ -20,4 +20,10 @@
     <string name="onb_btn_install">Instalar Health Connect</string>
     <string name="onb_btn_update">Atualizar Health Connect</string>
     <string name="onb_btn_settings">Abrir configurações do Health Connect</string>
+
+    <!-- Mostrar dados brutos no MainActivity-->
+    <string name="main_label_steps">Passos (hoje)</string>
+    <string name="main_label_heart_rate">Frequência cardíaca (bpm)</string>
+    <string name="main_label_sleep">Sono (última sessão)</string>
+    <string name="main_label_oxygen">Saturação de oxigênio (%)</string>
 </resources>
