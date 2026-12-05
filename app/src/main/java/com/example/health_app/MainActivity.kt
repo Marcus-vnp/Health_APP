@@ -32,6 +32,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import kotlin.jvm.java
 import kotlin.reflect.KClass
 import kotlin.math.roundToInt
 
@@ -57,8 +58,9 @@ class MainActivity : AppCompatActivity() {
         tvOxygen = findViewById(R.id.tvOxygen)
         tvAiComment = findViewById(R.id.tvAiComment)
 
-        // Ponto de substituição futura: trocar por o comentário geral gerado pela IA
+        // Trocar por o comentário geral gerado pela IA
         tvAiComment.setText(R.string.ai_placeholder)
+
 
         findViewById<Button>(R.id.btnStats).setOnClickListener {
             startActivity(Intent(this, StatsActivity::class.java))
