@@ -1,8 +1,20 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Tema base do app. As cores vêm de colors.xml (claro) e values-night/colors.xml (escuro). -->
     <style name="Base.Theme.Health_APP" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/health_primary</item>
+        <item name="colorOnPrimary">@color/health_on_primary</item>
+        <item name="colorPrimaryContainer">@color/health_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/health_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/health_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/health_on_secondary_container</item>
+        <item name="android:colorBackground">@color/health_background</item>
+        <item name="colorSurface">@color/health_background</item>
+        <item name="colorOnBackground">@color/health_on_background</item>
+        <item name="colorOnSurface">@color/health_on_background</item>
+        <item name="colorSurfaceVariant">@color/health_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/health_on_surface_variant</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
     <style name="Theme.Health_APP" parent="Base.Theme.Health_APP" />
