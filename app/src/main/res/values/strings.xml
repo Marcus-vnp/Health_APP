@@ -23,7 +23,56 @@
 
     <!-- Mostrar dados brutos no MainActivity-->
     <string name="main_label_steps">Passos (hoje)</string>
-    <string name="main_label_heart_rate">Frequência cardíaca (bpm)</string>
-    <string name="main_label_sleep">Sono (última sessão)</string>
+    <string name="main_label_heart_rate">Média de BPM (hoje)</string>
+    <string name="main_label_sleep">Sono médio (7 dias)</string>
     <string name="main_label_oxygen">Saturação de oxigênio (%)</string>
+
+    <!-- Tela principal: IA e navegação -->
+    <string name="main_ai_title">Comentário geral da IA</string>
+    <string name="main_btn_stats">Ver estatísticas</string>
+
+    <!-- Comum às telas de estatísticas -->
+    <string name="ai_comment_title">Comentário da IA</string>
+    <string name="ai_placeholder">Análise inteligente estará disponível futuramente</string>
+    <string name="common_loading">Carregando…</string>
+    <string name="common_no_permission">Permissão do Health Connect necessária. Abra o app novamente para concedê-la.</string>
+    <string name="common_error">Não foi possível ler os dados: %1$s</string>
+
+    <!-- Estatísticas -->
+    <string name="stats_title">Estatísticas</string>
+    <string name="stats_btn_steps">Atividade física</string>
+    <string name="stats_btn_heart_rate">Frequência cardíaca</string>
+    <string name="stats_btn_sleep">Sono</string>
+
+    <!-- Atividade física -->
+    <string name="steps_title">Atividade física</string>
+    <string name="steps_btn_7">7 dias</string>
+    <string name="steps_btn_30">30 dias</string>
+    <string name="steps_empty">Sem registros de passos nos últimos %1$d dias.</string>
+    <string name="steps_average">Média diária: %1$s passos (%2$d de %3$d dias com registro)</string>
+    <string name="steps_busiest">Dia mais movimentado: %1$s (média de %2$s passos)</string>
+
+    <!-- Frequência cardíaca -->
+    <string name="hr_title">Frequência cardíaca (hoje)</string>
+    <string name="hr_empty">Nenhuma medição de frequência cardíaca registrada hoje.</string>
+    <string name="hr_average">Média: %1$d bpm</string>
+    <string name="hr_min">Menor: %1$d bpm</string>
+    <string name="hr_max">Maior: %1$d bpm</string>
+    <string name="hr_count">%1$d medições</string>
+
+    <!-- Sono -->
+    <string name="sleep_title">Sono (últimos 30 dias)</string>
+    <string name="sleep_empty">Nenhuma sessão de sono registrada nos últimos 30 dias.</string>
+    <string name="sleep_avg_total">Duração média da sessão (total): %1$s</string>
+    <string name="sleep_avg_effective">Duração média de sono efetivo: %1$s</string>
+    <string name="sleep_no_stages">Duração média de sono efetivo: indisponível (sem estágios registrados)</string>
+    <string name="sleep_avg_start">Horário médio de início: %1$s</string>
+    <string name="sleep_avg_end">Horário médio de término: %1$s</string>
+    <string name="sleep_var_start">Variação do início: ±%1$d min</string>
+    <string name="sleep_var_end">Variação do término: ±%1$d min</string>
+    <string name="sleep_sessions_title">Sessões</string>
+    <string name="sleep_session_row">%1$s → %2$s · total %3$s · efetivo %4$s</string>
+    <string name="sleep_effective_unavailable">sem estágios</string>
+    <string name="sleep_weekly_title">Média por semana</string>
+    <string name="sleep_week_row">Semana de %1$s (%2$d sessões): total %3$s · efetivo %4$s</string>
 </resources>

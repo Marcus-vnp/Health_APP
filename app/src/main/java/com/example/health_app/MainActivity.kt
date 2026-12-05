@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
+import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.health.connect.client.HealthConnectClient
@@ -19,6 +20,8 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.health_app.data.HealthRepository
+import com.example.health_app.data.valueOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -38,6 +41,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvHeartRate: TextView
     private lateinit var tvSleep: TextView
     private lateinit var tvOxygen: TextView
+    private lateinit var tvAiComment: TextView
+
+    private val repository by lazy { HealthRepository(this) }
 
     private var changesToken: String? = null
 
@@ -49,6 +55,14 @@ class MainActivity : AppCompatActivity() {
         tvHeartRate = findViewById(R.id.tvHeartRate)
         tvSleep = findViewById(R.id.tvSleep)
         tvOxygen = findViewById(R.id.tvOxygen)
+        tvAiComment = findViewById(R.id.tvAiComment)
+
+        // Ponto de substituição futura: trocar por o comentário geral gerado pela IA
+        tvAiComment.setText(R.string.ai_placeholder)
+
+        findViewById<Button>(R.id.btnStats).setOnClickListener {
+            startActivity(Intent(this, StatsActivity::class.java))
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -116,12 +130,13 @@ class MainActivity : AppCompatActivity() {
 
     private suspend fun refreshData(client: HealthConnectClient) {
         val steps = safe { readStepsToday(client) }
-        val heartRate = safe { readLatestHeartRate(client) }
-        val sleep = safe { readLatestSleep(client) }
+        // Média de BPM de hoje e duração média do sono (7 dias); null = sem dados
+        val avgBpm = repository.loadAverageBpmToday().valueOrNull()
+        val sleep = repository.loadSleep(7).valueOrNull()?.let { it.avgEffective ?: it.avgTotal }
         val oxygen = safe { readLatestOxygen(client) }
 
         tvSteps.text = steps?.let { NumberFormat.getInstance().format(it) } ?: PLACEHOLDER
-        tvHeartRate.text = heartRate?.toString() ?: PLACEHOLDER
+        tvHeartRate.text = avgBpm?.toString() ?: PLACEHOLDER
         tvSleep.text = sleep?.let { formatDuration(it) } ?: PLACEHOLDER
         tvOxygen.text = oxygen?.toString() ?: PLACEHOLDER
     }
@@ -134,34 +149,6 @@ class MainActivity : AppCompatActivity() {
             )
         )
         return result[StepsRecord.COUNT_TOTAL] ?: 0L
-    }
-
-    private suspend fun readLatestHeartRate(client: HealthConnectClient): Long? {
-        val response = client.readRecords(
-            ReadRecordsRequest(
-                recordType = HeartRateRecord::class,
-                timeRangeFilter = lastDays(7),
-                ascendingOrder = false,
-                pageSize = 1
-            )
-        )
-        return response.records.firstOrNull()
-            ?.samples
-            ?.maxByOrNull { it.time }
-            ?.beatsPerMinute
-    }
-
-    private suspend fun readLatestSleep(client: HealthConnectClient): Duration? {
-        val response = client.readRecords(
-            ReadRecordsRequest(
-                recordType = SleepSessionRecord::class,
-                timeRangeFilter = lastDays(3),
-                ascendingOrder = false,
-                pageSize = 1
-            )
-        )
-        val session = response.records.firstOrNull() ?: return null
-        return Duration.between(session.startTime, session.endTime)
     }
 
     private suspend fun readLatestOxygen(client: HealthConnectClient): Int? {
