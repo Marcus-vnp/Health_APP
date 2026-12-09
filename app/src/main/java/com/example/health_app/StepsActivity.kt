@@ -17,6 +17,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.example.health_app.ui.setupToolbar
 
 class StepsActivity : AppCompatActivity() {
 

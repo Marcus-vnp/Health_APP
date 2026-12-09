@@ -58,7 +58,8 @@ class BarChartView @JvmOverloads constructor(
             val cx = left + slot * i + slot / 2
             if (value != null) {
                 val barHeight = (bottom - top) * value / max
-                canvas.drawRect(cx - barWidth / 2, bottom - barHeight, cx + barWidth / 2, bottom, barPaint)
+                val r = dp(6f).coerceAtMost(barWidth / 2)
+                canvas.drawRoundRect(cx - barWidth / 2, bottom - barHeight, cx + barWidth / 2, bottom, r, r, barPaint)
                 if (showValues) {
                     canvas.drawText(format.format(value), cx, bottom - barHeight - dp(4f), textPaint)
                 }

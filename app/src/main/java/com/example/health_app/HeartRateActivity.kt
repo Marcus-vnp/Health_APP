@@ -11,6 +11,7 @@ import com.example.health_app.ui.renderLoading
 import com.example.health_app.ui.renderState
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.example.health_app.ui.setupToolbar
 
 class HeartRateActivity : AppCompatActivity() {
 

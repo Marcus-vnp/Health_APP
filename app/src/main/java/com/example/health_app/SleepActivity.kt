@@ -13,6 +13,7 @@ import com.example.health_app.ui.renderLoading
 import com.example.health_app.ui.renderState
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
+import com.example.health_app.ui.setupToolbar
 
 class SleepActivity : AppCompatActivity() {
 
@@ -94,8 +95,8 @@ class SleepActivity : AppCompatActivity() {
 
     private fun row(text: String) = TextView(this).apply {
         this.text = text
-        textSize = 14f
-        val pad = (4 * resources.displayMetrics.density).toInt()
+        setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+        val pad = (6 * resources.displayMetrics.density).toInt()
         setPadding(0, pad, 0, pad)
     }
 

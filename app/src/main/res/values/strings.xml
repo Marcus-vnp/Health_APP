@@ -1,6 +1,17 @@
 <resources>
     <string name="app_name">Health_APP</string>
 
+    <!-- Tela principal: cabeçalho -->
+    <string name="main_title">Resumo de hoje</string>
+    <string name="main_subtitle">Dados lidos do Health Connect</string>
+    <string name="main_placeholder">--</string>
+
+    <!-- Comum -->
+    <string name="common_back">Voltar</string>
+
+    <!-- Estatísticas -->
+    <string name="stats_subtitle">Escolha o que você quer analisar</string>
+
     <!-- TEXTOS PARA O ONBOARDING-->
     <string name="onb_title">Bem-vindo!</string>
     <string name="onb_subtitle">Para funcionar, o app precisa ler alguns dados do Health Connect. Siga os passos abaixo.</string>

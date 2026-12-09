@@ -36,7 +36,7 @@ class OnboardingActivity : AppCompatActivity() {
             if (granted.containsAll(requiredPermissions)) {
                 goToMain()
             } else {
-                tvStatus.text = getString(R.string.onb_btn_settings)
+                tvStatus.text = getString(R.string.onb_status_missing)
             }
         }
 

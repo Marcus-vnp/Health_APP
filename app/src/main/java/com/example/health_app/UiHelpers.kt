@@ -6,6 +6,8 @@ import android.widget.TextView
 import com.example.health_app.R
 import com.example.health_app.data.LoadState
 import java.time.Duration
+import android.app.Activity
+import com.google.android.material.appbar.MaterialToolbar
 
 fun formatDuration(d: Duration): String = "${d.toHours()}h ${d.toMinutes() % 60}min"
 
@@ -13,6 +15,11 @@ fun Context.renderLoading(status: TextView, content: View) {
     content.visibility = View.GONE
     status.visibility = View.VISIBLE
     status.text = getString(R.string.common_loading)
+}
+
+// Faz a seta da barra superior voltar pra a tela anterior
+fun Activity.setupToolbar() {
+    findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
 }
 
 // Mostrar conteudo quando consegue capturar os dados, se nao fica null

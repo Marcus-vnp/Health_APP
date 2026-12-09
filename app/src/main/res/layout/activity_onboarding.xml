@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?android:attr/colorBackground"
+            android:fillViewport="true"
+            android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -10,11 +13,20 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_heart"
+            app:tint="?attr/colorPrimary" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:text="@string/onb_title"
-            android:textSize="26sp"
+            android:textAppearance="?attr/textAppearanceHeadlineLarge"
+            android:textColor="?attr/colorOnBackground"
             android:textStyle="bold" />
 
         <TextView
@@ -22,24 +34,35 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/onb_subtitle"
-            android:textSize="16sp" />
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <!-- Status dinâmico (preenchido pela Activity) -->
-        <TextView
-            android:id="@+id/tvStatus"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Material3.CardView.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="24dp"
+            app:cardBackgroundColor="?attr/colorSecondaryContainer"
+            app:cardCornerRadius="16dp">
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="?attr/colorOnSecondaryContainer" />
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Passo a passo -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="28dp"
             android:text="@string/onb_steps_title"
-            android:textSize="18sp"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnBackground"
             android:textStyle="bold" />
 
         <TextView
@@ -48,7 +71,7 @@
             android:layout_marginTop="12dp"
             android:lineSpacingMultiplier="1.2"
             android:text="@string/onb_step_1"
-            android:textSize="16sp" />
+            android:textAppearance="@style/TextAppearance.HealthApp.Body" />
 
         <TextView
             android:layout_width="match_parent"
@@ -56,7 +79,7 @@
             android:layout_marginTop="12dp"
             android:lineSpacingMultiplier="1.2"
             android:text="@string/onb_step_2"
-            android:textSize="16sp" />
+            android:textAppearance="@style/TextAppearance.HealthApp.Body" />
 
         <TextView
             android:layout_width="match_parent"
@@ -64,7 +87,7 @@
             android:layout_marginTop="12dp"
             android:lineSpacingMultiplier="1.2"
             android:text="@string/onb_step_3"
-            android:textSize="16sp" />
+            android:textAppearance="@style/TextAppearance.HealthApp.Body" />
 
         <TextView
             android:layout_width="match_parent"
@@ -72,7 +95,7 @@
             android:layout_marginTop="12dp"
             android:lineSpacingMultiplier="1.2"
             android:text="@string/onb_step_4"
-            android:textSize="16sp" />
+            android:textAppearance="@style/TextAppearance.HealthApp.Body" />
 
         <TextView
             android:layout_width="match_parent"
@@ -80,18 +103,19 @@
             android:layout_marginTop="12dp"
             android:lineSpacingMultiplier="1.2"
             android:text="@string/onb_step_5"
-            android:textSize="16sp" />
+            android:textAppearance="@style/TextAppearance.HealthApp.Body" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPrimary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
+            android:paddingVertical="14dp"
             android:text="@string/onb_btn_grant" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSettings"
-            style="?android:attr/buttonBarButtonStyle"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

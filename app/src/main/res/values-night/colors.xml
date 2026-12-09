@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta do app (tema escuro) -->
+    <color name="health_primary">#53DBC9</color>
+    <color name="health_on_primary">#003732</color>
+    <color name="health_primary_container">#005048</color>
+    <color name="health_on_primary_container">#BDEFE6</color>
+    <color name="health_secondary_container">#314B47</color>
+    <color name="health_on_secondary_container">#CCE8E2</color>
+    <color name="health_background">#0E1514</color>
+    <color name="health_on_background">#DEE4E1</color>
+    <color name="health_surface_variant">#1C2826</color>
+    <color name="health_on_surface_variant">#BEC9C6</color>
+    <color name="health_outline_variant">#3F4947</color>
+</resources>
