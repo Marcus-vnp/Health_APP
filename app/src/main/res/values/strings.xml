@@ -93,4 +93,5 @@
     <string name="pdf_error">Não foi possível salvar o documento.</string>
     <string name="pdf_permission_denied">Permissão de armazenamento negada. Não foi possível salvar o documento.</string>
     <string name="pdf_open_with">Abrir documento com</string>
+    <string name="pdf_generating">Gerando documento…</string>
 </resources>

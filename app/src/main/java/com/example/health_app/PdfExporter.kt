@@ -2,18 +2,16 @@ package com.example.health_app
 
 import android.content.ContentValues
 import android.content.Context
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.pdf.PdfDocument
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import com.example.health_app.data.HealthReport
+import com.example.health_app.data.HealthRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
@@ -26,34 +24,16 @@ class PdfExporter(context: Context) {
 
     private val appContext = context.applicationContext
 
-    suspend fun exportTestPdf(): Result<Uri> = withContext(Dispatchers.IO) {
+    suspend fun exportReport(): Result<Uri> = withContext(Dispatchers.IO) {
         runCatching {
-            val bytes = createPdf(TEST_TEXT)
-            saveToDownloads(newFileName(), bytes)
+            val report = HealthRepository(appContext).loadReport()
+            saveToDownloads(newFileName(), createPdf(report))
         }
     }
 
-    fun createPdf(text: String): ByteArray {
-        val document = PdfDocument()
-        try {
-            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
-            val page = document.startPage(pageInfo)
+    fun createPdf(report: HealthReport): ByteArray = ReportPdfBuilder(report).build()
 
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.BLACK
-                textSize = TEXT_SIZE
-            }
-            page.canvas.drawText(text, MARGIN, MARGIN + TEXT_SIZE, paint)
-            document.finishPage(page)
-
-            val out = ByteArrayOutputStream()
-            document.writeTo(out)
-            return out.toByteArray()
-        } finally {
-            document.close()
-        }
-    }
-     private suspend fun saveToDownloads(fileName: String, bytes: ByteArray): Uri =
+    private suspend fun saveToDownloads(fileName: String, bytes: ByteArray): Uri =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             saveWithMediaStore(fileName, bytes)
         } else {
@@ -105,20 +85,12 @@ class PdfExporter(context: Context) {
         }
     }
 
-    // Data e hora no nome evitam sobrescrever downloads anteriores
     private fun newFileName(): String {
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-        return "pdf_de_teste_$stamp.pdf"
+        return "relatorio_saude_$stamp.pdf"
     }
 
     private companion object {
-        const val TEST_TEXT = "PDF DE TESTE"
         const val MIME_PDF = "application/pdf"
-
-        // A4 em pontos (1/72 polegada)
-        const val PAGE_WIDTH = 595
-        const val PAGE_HEIGHT = 842
-        const val MARGIN = 48f
-        const val TEXT_SIZE = 24f
     }
 }

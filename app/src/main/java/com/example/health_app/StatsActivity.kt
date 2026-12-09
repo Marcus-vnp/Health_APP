@@ -70,10 +70,12 @@ class StatsActivity : AppCompatActivity() {
     }
 
     private fun downloadPdf() {
-        btnDownloadPdf.isEnabled = false // evita toques repetidos durante a gravação
+        btnDownloadPdf.isEnabled = false
+        btnDownloadPdf.setText(R.string.pdf_generating)
         lifecycleScope.launch {
-            val result = pdfExporter.exportTestPdf()
+            val result = pdfExporter.exportReport()
             btnDownloadPdf.isEnabled = true
+            btnDownloadPdf.setText(R.string.onb_btn_download_pdf)
 
             result
                 .onSuccess { uri ->

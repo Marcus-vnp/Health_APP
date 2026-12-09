@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -18,6 +19,8 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Period
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 
 // Responsavel por toda conexao com Health Connection
 class HealthRepository(context: Context) {
@@ -29,6 +32,7 @@ class HealthRepository(context: Context) {
     private val stepsPermission = HealthPermission.getReadPermission(StepsRecord::class)
     private val heartRatePermission = HealthPermission.getReadPermission(HeartRateRecord::class)
     private val sleepPermission = HealthPermission.getReadPermission(SleepSessionRecord::class)
+    private val oxygenPermission = HealthPermission.getReadPermission(OxygenSaturationRecord::class)
 
     // Média de BPM pelo proprio Helath Connection
     suspend fun loadAverageBpmToday(): LoadState<Long> = load(heartRatePermission) {
@@ -77,6 +81,20 @@ class HealthRepository(context: Context) {
         StatsCalculator.sleep(sessions)
     }
 
+    suspend fun loadLatestOxygen(): LoadState<OxygenReading> = load(oxygenPermission) {
+        val now = Instant.now()
+        val record = client.readRecords(
+            ReadRecordsRequest(
+                recordType = OxygenSaturationRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(now.minus(7, ChronoUnit.DAYS), now),
+                ascendingOrder = false,
+                pageSize = 1
+            )
+        ).records.firstOrNull()
+        record?.let {
+            OxygenReading(it.percentage.value.roundToInt(), it.time.atZone(zone).toLocalDateTime())
+        }
+    }
 
     // Verificacao de permissoes
     private suspend fun <T> load(permission: String, block: suspend () -> T?): LoadState<T> {
@@ -130,4 +148,32 @@ class HealthRepository(context: Context) {
 
         return SleepSession(startLocal, endLocal, Duration.between(startTime, endTime), effective)
     }
+
+    suspend fun loadReport(): HealthReport {
+        val steps30 = loadSteps(30)
+        val sleep30 = loadSleep(30)
+        val firstDay7 = LocalDate.now().minusDays(6)
+
+        return HealthReport(
+            generatedAt = LocalDateTime.now(),
+            stepsToday = steps30.valueOrNull()?.days?.lastOrNull()?.steps,
+            steps7 = steps30.derive { StatsCalculator.steps(it.days.takeLast(7)) },
+            steps30 = steps30,
+            heartRate = loadHeartRate(),
+            oxygen = loadLatestOxygen(),
+            sleep30 = sleep30,
+            sleep7 = sleep30.valueOrNull()?.let { stats ->
+                StatsCalculator.sleep(stats.sessions.filter { !it.end.toLocalDate().isBefore(firstDay7) })
+            }
+        )
+    }
+
+    private fun <T, R> LoadState<T>.derive(transform: (T) -> R?): LoadState<R> = when (this) {
+        is LoadState.Data -> transform(value)?.let { LoadState.Data(it) } ?: LoadState.Empty
+        LoadState.Loading -> LoadState.Loading
+        LoadState.Empty -> LoadState.Empty
+        LoadState.NoPermission -> LoadState.NoPermission
+        is LoadState.Error -> this
+    }
+
 }

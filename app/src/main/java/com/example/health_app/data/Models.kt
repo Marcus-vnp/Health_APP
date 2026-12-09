@@ -61,3 +61,19 @@ data class SleepStats(
     val endVariationMinutes: Long,
     val weekly: List<WeeklySleep>
 )
+
+data class OxygenReading(
+    val percentage: Int,
+    val time: LocalDateTime               // horário local da medição
+)
+
+data class HealthReport(
+    val generatedAt: LocalDateTime,
+    val stepsToday: Long?,                // null = sem registro hoje
+    val steps7: LoadState<StepsStats>,
+    val steps30: LoadState<StepsStats>,
+    val heartRate: LoadState<HeartRateStats>, // hoje
+    val oxygen: LoadState<OxygenReading>,
+    val sleep30: LoadState<SleepStats>,
+    val sleep7: SleepStats?               // últimos 7 dias, derivado das mesmas sessões
+)
