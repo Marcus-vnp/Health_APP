@@ -77,6 +77,22 @@
             app:iconPadding="16dp"
             app:iconSize="28dp" />
 
+        <!-- Ação: gerar e baixar o documento -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDownloadPdf"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="start|center_vertical"
+            android:paddingVertical="20dp"
+            android:text="@string/onb_btn_download_pdf"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            app:icon="@xml/ic_download"
+            app:iconGravity="start"
+            app:iconPadding="16dp"
+            app:iconSize="28dp" />
+
     </LinearLayout>
 
 </LinearLayout>

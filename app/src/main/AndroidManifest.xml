@@ -29,6 +29,11 @@
     <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED"/>
     <uses-permission android:name="android.permission.health.WRITE_TOTAL_CALORIES_BURNED"/>
 
+    <!--Permissao para Baixar Arquivos-->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
     <!-- Necessário para detectar o Health Connect no Android 11 ou inferior -->
     <queries>
         <package android:name="com.google.android.apps.healthdata" />

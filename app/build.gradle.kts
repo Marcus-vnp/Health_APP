@@ -52,6 +52,4 @@ dependencies {
 
     // Recursos adicionais do Kotlin
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
-
-
 }

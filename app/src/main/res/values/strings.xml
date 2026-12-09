@@ -86,4 +86,11 @@
     <string name="sleep_effective_unavailable">sem estágios</string>
     <string name="sleep_weekly_title">Média por semana</string>
     <string name="sleep_week_row">Semana de %1$s (%2$d sessões): total %3$s · efetivo %4$s</string>
+
+    <!--Pdf-->
+    <string name="onb_btn_download_pdf">Baixar Documento</string>
+    <string name="pdf_saved">Documento salvo na pasta Downloads.</string>
+    <string name="pdf_error">Não foi possível salvar o documento.</string>
+    <string name="pdf_permission_denied">Permissão de armazenamento negada. Não foi possível salvar o documento.</string>
+    <string name="pdf_open_with">Abrir documento com</string>
 </resources>
