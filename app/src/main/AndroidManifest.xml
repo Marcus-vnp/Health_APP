@@ -96,6 +96,11 @@
             android:name=".FaqActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
+        <!-- Ajustes › Modelos de IA: importar, testar, escolher e excluir modelos locais -->
+        <activity
+            android:name=".models.ModelManagerActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
 
         <!--mesma tela de justificativa via alias, para Android 14+ -->
         <activity-alias

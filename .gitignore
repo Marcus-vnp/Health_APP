@@ -16,3 +16,7 @@ local.properties
 
 # Documentação e materiais de apoio (fora do repositório)
 /docs/
+
+# Python
+__pycache__/
+*.pyc

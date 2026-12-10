@@ -1,5 +1,6 @@
 package com.example.health_app.insights
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.Gravity
@@ -9,7 +10,6 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -25,6 +25,7 @@ import com.example.health_app.ScrollableTab
 import com.example.health_app.databinding.FragmentAssistantBinding
 import com.example.health_app.databinding.ItemChatMessageBinding
 import com.example.health_app.databinding.ItemFactBinding
+import com.example.health_app.models.ModelManagerActivity
 import com.google.android.material.chip.Chip
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -37,10 +38,6 @@ class AssistantFragment : Fragment(), ScrollableTab {
     private var _b: FragmentAssistantBinding? = null
     private val b get() = _b!!
     private val adapter = MessageAdapter()
-
-    private val pickModel = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let { vm.importModel(it) }
-    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _b = FragmentAssistantBinding.inflate(inflater, container, false)
@@ -57,11 +54,11 @@ class AssistantFragment : Fragment(), ScrollableTab {
             when (it.itemId) {
                 R.id.action_facts -> showFacts()
                 R.id.action_clear -> vm.clear()
-                R.id.action_model -> pickModel.launch(arrayOf("*/*"))
+                R.id.action_model -> openModels()
             }
             true
         }
-        b.btnPickModel.setOnClickListener { pickModel.launch(arrayOf("*/*")) }
+        b.btnPickModel.setOnClickListener { openModels() }
 
         val suggestions = listOf(
             R.string.suggest_summary, R.string.suggest_steps, R.string.suggest_best_day, R.string.suggest_sleep,
@@ -93,6 +90,8 @@ class AssistantFragment : Fragment(), ScrollableTab {
         vm.refreshModel() // modelo copiado por adb enquanto a aba estava em segundo plano
     }
 
+    private fun openModels() = startActivity(Intent(requireContext(), ModelManagerActivity::class.java))
+
     private fun send(text: String, summary: Boolean = false) {
         if (text.isBlank()) return
         vm.send(text, summary, getString(R.string.assistant_blocked), getString(R.string.assistant_too_long))
@@ -107,17 +106,10 @@ class AssistantFragment : Fragment(), ScrollableTab {
 
         val ready = ui.model is ModelState.Ready
         b.modelCard.isVisible = !ready
-        b.modelText.text = when (val m = ui.model) {
-            ModelState.Missing -> getString(R.string.assistant_model_missing)
-            ModelState.ImportFailed -> getString(R.string.assistant_model_import_failed)
-            is ModelState.Importing -> m.progress?.let { getString(R.string.assistant_model_importing_pct, (it * 100).toInt()) }
-                ?: getString(R.string.assistant_model_importing)
-            is ModelState.Ready -> ""
-        }
-        val importing = ui.model as? ModelState.Importing
-        b.modelProgress.isVisible = importing != null
-        b.btnPickModel.isVisible = importing == null
-        importing?.progress?.let { b.modelProgress.isIndeterminate = false; b.modelProgress.setProgressCompat((it * 100).toInt(), true) }
+        val missing = ui.model as? ModelState.Missing
+        b.modelText.text = getString(if (missing?.installed == true) R.string.assistant_model_choose else R.string.assistant_model_missing)
+        b.btnPickModel.setText(if (missing?.installed == true) R.string.assistant_model_choose_action else R.string.assistant_pick_model)
+        b.modelProgress.isVisible = false
 
         val canAsk = ready && ui.findings != null
         // Sugestões ficam sempre no lugar (sem pular o layout); só desativam enquanto responde
@@ -204,6 +196,7 @@ class AssistantFragment : Fragment(), ScrollableTab {
                 MessageStatus.Static -> null
                 MessageStatus.LoadingModel -> getString(R.string.assistant_loading_model)
                 MessageStatus.Writing -> getString(R.string.assistant_writing)
+                MessageStatus.FromRecords -> getString(R.string.assistant_from_records)
                 MessageStatus.Checked -> if (m.sources.isEmpty()) getString(R.string.assistant_checked)
                     else resources.getQuantityString(R.plurals.assistant_checked_sources, m.sources.size, m.sources.size)
                 is MessageStatus.Rejected -> getString(R.string.assistant_rejected, st.reason)

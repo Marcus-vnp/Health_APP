@@ -12,10 +12,14 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.health_app.data.HealthRepository
 import com.example.health_app.databinding.FragmentSettingsBinding
+import com.example.health_app.models.ModelManagerActivity
+import com.example.health_app.models.ModelRepository
 import com.example.health_app.ui.BaseActivity
 import com.example.health_app.ui.set
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Ajustes: só controles que funcionam de verdade. */
 class SettingsFragment : Fragment() {
@@ -50,6 +54,19 @@ class SettingsFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         bindPermissions() // o usuário pode ter mudado o acesso nas configurações do sistema
+        bindModels()
+    }
+
+    private fun bindModels() {
+        val binding = _b ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val active = withContext(Dispatchers.IO) { ModelRepository(requireContext()).active() }
+            val sub = active?.let { getString(R.string.settings_models_desc_active, it.manifest.name) }
+                ?: getString(R.string.settings_models_desc_none)
+            binding.rowModels.set(R.drawable.ic_chat, null, getString(R.string.settings_models), sub) {
+                startActivity(Intent(requireContext(), ModelManagerActivity::class.java))
+            }
+        }
     }
 
     private fun bindTheme() {

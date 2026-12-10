@@ -120,12 +120,18 @@ object InsightRules {
 
 /** Texto enviado ao modelo. Curto de propósito: modelos de 1B seguem melhor poucas regras claras. */
 object InsightPrompt {
+    /** Regras que nenhum prompt importado pode remover (o OutputGuard confere de novo a resposta). */
+    val MANDATORY_RULES = listOf(
+        "- Use apenas os fatos abaixo. Não invente números, datas nem informações.",
+        "- Não faça diagnóstico, não cite doenças, não diga se um valor é normal, bom ou ruim e não recomende remédios ou tratamentos."
+    )
+
     fun build(findings: List<Finding>): String = buildString {
         appendLine("Você escreve resumos curtos para um app de acompanhamento de saúde.")
         appendLine("Regras:")
-        appendLine("- Use apenas os fatos abaixo. Não invente números, datas nem informações.")
+        appendLine(MANDATORY_RULES[0])
         appendLine("- Copie os números exatamente como estão escritos nos fatos.")
-        appendLine("- Não faça diagnóstico, não cite doenças, não diga se um valor é normal, bom ou ruim e não recomende remédios ou tratamentos.")
+        appendLine(MANDATORY_RULES[1])
         appendLine("- Quando faltar dado, diga só que não há registro.")
         appendLine("- Escreva em português do Brasil, falando com a pessoa (\"você\"), em tom neutro e gentil.")
         appendLine("- No máximo 4 frases, em um único parágrafo, sem listas e sem títulos.")
@@ -135,6 +141,49 @@ object InsightPrompt {
         appendLine()
         append("Resumo:")
     }
+}
+
+/**
+ * Prompt de resumo que vem com o modelo (prompt.txt do pacote, o mesmo usado no treino).
+ * Só é usado se tiver o marcador {fatos} (ou {{fatos}}, {facts}); os fatos continuam sendo os
+ * calculados pelo app. Regras obrigatórias ausentes no texto importado são acrescentadas no início,
+ * então o prompt importado nunca desativa as restrições do app. O OutputGuard confere a resposta
+ * de qualquer forma.
+ */
+object PromptTemplate {
+    const val MAX_LENGTH = 4000
+    private val FACTS = Regex("""\{\{?\s*(fatos|facts)\s*\}\}?""")
+
+    fun isUsable(template: String?): Boolean =
+        template != null && template.length <= MAX_LENGTH && FACTS.containsMatchIn(template)
+
+    private fun normalize(s: String) = OutputGuard.strip(s).replace(Regex("""\s+"""), " ").trim()
+
+    fun render(template: String, findings: List<Finding>): String {
+        val facts = findings.joinToString("\n") { "- ${it.text}" }
+        val body = FACTS.replace(template.trim()) { facts }
+        val plain = normalize(body)
+        val missing = InsightPrompt.MANDATORY_RULES.filter { normalize(it) !in plain }
+        return if (missing.isEmpty()) body
+        else "Regras obrigatórias:\n" + missing.joinToString("\n") + "\n\n" + body
+    }
+
+    /** Resumo com o prompt do modelo, se houver um utilizável; senão, o padrão do app. */
+    fun summary(template: String?, findings: List<Finding>): String =
+        if (template != null && isUsable(template)) render(template, findings) else InsightPrompt.build(findings)
+}
+
+/**
+ * Resposta montada pelo app, sem IA, com os registros encontrados pelo RAG. Usada quando o modelo
+ * ativo não declara suporte a perguntas livres (ex.: especializado em resumos): copiar os registros
+ * é mais confiável do que um texto gerado.
+ */
+object RecordAnswer {
+    const val MAX_RECORDS = 4
+
+    fun build(docs: List<String>): String =
+        if (docs.isEmpty()) ChatPrompt.NO_DATA
+        else "Encontrei isto nos seus registros:\n" + docs.take(MAX_RECORDS).joinToString("\n") { "• $it" }
 }
 
 /** Pergunta livre no chat. Sem histórico: cada pergunta recebe só os fatos (cabe no contexto de um modelo pequeno). */

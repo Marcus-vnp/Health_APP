@@ -1,8 +1,9 @@
 package com.example.health_app.insights
 
 import android.content.Context
-import android.net.Uri
-import android.provider.OpenableColumns
+import com.example.health_app.models.Backend
+import com.example.health_app.models.GenerationConfig
+import com.example.health_app.models.InstalledModel
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mediapipe.tasks.genai.llminference.LlmInferenceSession
 import com.google.mediapipe.tasks.genai.llminference.PromptTemplates
@@ -10,58 +11,18 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.util.concurrent.ExecutionException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/**
- * Onde fica o arquivo do modelo (.task do MediaPipe). Não vai dentro do APK: tem ~500 MB e
- * a licença do Gemma exige que cada pessoa aceite os termos antes de baixar.
- *
- * Pasta: Android/data/com.example.health_app/files/models/ — dá para copiar com
- * `adb push modelo.task /sdcard/Android/data/com.example.health_app/files/models/`
- * ou escolher o arquivo pela própria tela.
- */
-class ModelStore(private val context: Context) {
-
-    val dir: File get() = (context.getExternalFilesDir("models") ?: File(context.filesDir, "models")).apply { mkdirs() }
-
-    fun current(): File? = dir.listFiles { f -> f.isFile && f.extension == "task" }?.maxByOrNull { it.lastModified() }
-
-    /** Copia o arquivo escolhido para a pasta do app; substitui o modelo anterior. */
-    suspend fun import(uri: Uri, onProgress: (Float?) -> Unit): File = withContext(Dispatchers.IO) {
-        val resolver = context.contentResolver
-        var name = "modelo.task"
-        var size = -1L
-        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
-            if (c.moveToFirst()) {
-                c.getString(0)?.let { name = it }
-                if (!c.isNull(1)) size = c.getLong(1)
-            }
-        }
-        require(name.endsWith(".task")) { "not_task" }
-        val tmp = File(dir, "$name.part")
-        resolver.openInputStream(uri)!!.use { input ->
-            tmp.outputStream().use { out ->
-                val buf = ByteArray(1 shl 20)
-                var copied = 0L
-                while (true) {
-                    val r = input.read(buf)
-                    if (r < 0) break
-                    out.write(buf, 0, r)
-                    copied += r
-                    onProgress(if (size > 0) copied.toFloat() / size else null)
-                }
-            }
-        }
-        dir.listFiles { f -> f.extension == "task" }?.forEach { it.delete() }
-        File(dir, name).also { tmp.renameTo(it) }
-    }
-}
-
 /** Envolve o LlmInference do MediaPipe: carrega uma vez, gera texto em streaming e permite cancelar. */
-class LocalLlm private constructor(private val engine: LlmInference) : AutoCloseable {
+class LocalLlm private constructor(
+    private val engine: LlmInference,
+    val key: String,
+    val maxTokens: Int,
+    private val generation: GenerationConfig,
+    promptFormat: String?
+) : AutoCloseable {
 
     /**
      * Formato de conversa. Muitos arquivos .task não trazem o template embutido; sem ele o modelo
@@ -70,13 +31,12 @@ class LocalLlm private constructor(private val engine: LlmInference) : AutoClose
      */
     private class ChatFormat(val user: String, val userEnd: String, val model: String, val stops: List<String>)
 
-    private val format: ChatFormat = run {
-        fun isSpecial(token: String) = runCatching { engine.sizeInTokens(token) == engine.sizeInTokens("x") }.getOrDefault(false)
-        when {
-            isSpecial("<|im_start|>") -> ChatFormat("<|im_start|>user\n", "<|im_end|>\n", "<|im_start|>assistant\n",
-                listOf("<|im_end|>", "<|im_start|>", "<|endoftext|>"))
-            else -> ChatFormat("<start_of_turn>user\n", "<end_of_turn>\n", "<start_of_turn>model\n",
-                listOf("<end_of_turn>", "<start_of_turn>", "<eos>"))
+    private val format: ChatFormat = when (promptFormat) {
+        "gemma" -> GEMMA
+        "chatml" -> CHATML
+        else -> {
+            fun isSpecial(token: String) = runCatching { engine.sizeInTokens(token) == engine.sizeInTokens("x") }.getOrDefault(false)
+            if (isSpecial("<|im_start|>")) CHATML else GEMMA
         }
     }
 
@@ -87,30 +47,60 @@ class LocalLlm private constructor(private val engine: LlmInference) : AutoClose
     private var closeRequested = false
 
     companion object {
-        /** Carregar leva alguns segundos e usa ~1 GB de RAM; rodar fora da thread principal. */
-        suspend fun load(context: Context, model: File): LocalLlm = withContext(Dispatchers.IO) {
+        /** Tokens dos marcadores de conversa que o MediaPipe acrescenta ao prompt. */
+        private const val TEMPLATE_RESERVE = 16
+
+        private val GEMMA = ChatFormat("<start_of_turn>user\n", "<end_of_turn>\n", "<start_of_turn>model\n",
+            listOf("<end_of_turn>", "<start_of_turn>", "<eos>"))
+        private val CHATML = ChatFormat("<|im_start|>user\n", "<|im_end|>\n", "<|im_start|>assistant\n",
+            listOf("<|im_end|>", "<|im_start|>", "<|endoftext|>"))
+
+        /**
+         * Carregar leva alguns segundos e usa ~1 GB de RAM; rodar fora da thread principal.
+         * Use [LlmHolder] em vez de chamar direto: ele garante uma instância só por processo.
+         */
+        internal suspend fun load(context: Context, model: InstalledModel): LocalLlm = withContext(Dispatchers.IO) {
+            val m = model.manifest
             val options = LlmInference.LlmInferenceOptions.builder()
-                .setModelPath(model.absolutePath)
-                .setMaxTokens(1024)                       // entrada + saída
-                .setPreferredBackend(LlmInference.Backend.CPU) // GPU varia muito entre aparelhos
+                .setModelPath(model.modelFile.absolutePath)
+                .setMaxTokens(m.maxTokens)               // entrada + saída (tamanho do cache KV)
+                .setMaxTopK(maxOf(m.generation.topK, 1))
+                // GPU varia muito entre aparelhos; CPU é o padrão e o recomendado para o Galaxy A07
+                .setPreferredBackend(if (m.backend == Backend.GPU) LlmInference.Backend.GPU else LlmInference.Backend.CPU)
                 .build()
-            LocalLlm(LlmInference.createFromOptions(context.applicationContext, options))
+            LocalLlm(LlmInference.createFromOptions(context.applicationContext, options), model.key, m.maxTokens, m.generation, m.promptFormat)
+        }
+    }
+
+    /** Resultado de uma geração, com as medidas de desempenho. */
+    data class Result(val text: String, val firstTokenMs: Long?, val totalMs: Long, val outputTokens: Int) {
+        /** Tokens por segundo na fase de escrita (depois do primeiro pedaço). */
+        val tokensPerSecond: Double? get() {
+            val decodeMs = totalMs - (firstTokenMs ?: return null)
+            return if (decodeMs > 0 && outputTokens > 1) (outputTokens - 1) * 1000.0 / decodeMs else null
         }
     }
 
     fun sizeInTokens(text: String): Int = engine.sizeInTokens(text)
 
+    /** Tokens que sobram para o prompt, reservando a saída configurada no manifesto. */
+    val promptBudget: Int get() = maxTokens - generation.maxOutputTokens - TEMPLATE_RESERVE
+
     /**
-     * Gera a resposta. [onPartial] recebe o texto acumulado a cada pedaço.
-     * Temperatura baixa e semente fixa: o mesmo conjunto de fatos tende a gerar o mesmo texto.
+     * Gera a resposta. [onPartial] recebe o texto acumulado a cada pedaço (não exibir antes da
+     * conferência). Temperatura baixa e semente fixa vêm do manifesto: o mesmo conjunto de fatos
+     * tende a gerar o mesmo texto.
      */
-    suspend fun generate(prompt: String, maxChars: Int = 1200, onPartial: (String) -> Unit): String {
+    suspend fun generate(prompt: String, maxChars: Int = 1200, onPartial: (String) -> Unit = {}): Result {
+        val started = System.nanoTime()
+        var firstAt: Long? = null
         val session = LlmInferenceSession.createFromOptions(
             engine,
             LlmInferenceSession.LlmInferenceSessionOptions.builder()
-                .setTemperature(0.2f)
-                .setTopK(20)
-                .setRandomSeed(7)
+                .setTemperature(generation.temperature)
+                .setTopK(generation.topK)
+                .apply { generation.topP?.let { setTopP(it) } }
+                .setRandomSeed(generation.randomSeed)
                 .setPromptTemplates(
                     PromptTemplates.builder()
                         .setUserPrefix(format.user)
@@ -127,7 +117,7 @@ class LocalLlm private constructor(private val engine: LlmInference) : AutoClose
             throw e
         }
         synchronized(lock) { busy = true }
-        return suspendCancellableCoroutine { cont ->
+        val output = suspendCancellableCoroutine { cont ->
             val text = StringBuilder()
             var finished = false
             fun finish(result: String) {
@@ -138,6 +128,7 @@ class LocalLlm private constructor(private val engine: LlmInference) : AutoClose
             val future = session.generateResponseAsync { partial, done ->
                 synchronized(text) {
                     if (finished) return@synchronized
+                    if (firstAt == null && partial.isNotEmpty()) firstAt = System.nanoTime()
                     text.append(partial)
                     // Segurança extra: corta no primeiro marcador de fim ou no tamanho máximo,
                     // mesmo que o modelo não pare sozinho
@@ -173,6 +164,9 @@ class LocalLlm private constructor(private val engine: LlmInference) : AutoClose
             }, Runnable::run)
             cont.invokeOnCancellation { runCatching { session.cancelGenerateResponseAsync() } }
         }
+        val total = (System.nanoTime() - started) / 1_000_000
+        val tokens = runCatching { if (output.isEmpty()) 0 else engine.sizeInTokens(output) }.getOrDefault(0)
+        return Result(output, firstAt?.let { (it - started) / 1_000_000 }, total, tokens)
     }
 
     /** Se ainda estiver gerando, o motor é fechado assim que a geração parar. */
