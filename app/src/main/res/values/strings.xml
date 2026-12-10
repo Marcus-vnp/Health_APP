@@ -1,97 +1,274 @@
 <resources>
     <string name="app_name">Health_APP</string>
 
-    <!-- Tela principal: cabeçalho -->
-    <string name="main_title">Resumo de hoje</string>
-    <string name="main_subtitle">Dados lidos do Health Connect</string>
-    <string name="main_placeholder">--</string>
-
-    <!-- Comum -->
+    <!-- ===== Comum ===== -->
     <string name="common_back">Voltar</string>
+    <string name="common_loading">Carregando…</string>
+    <string name="common_retry">Tentar de novo</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_close">Fechar</string>
+    <string name="common_ok">Entendi</string>
+    <string name="common_help">Ajuda</string>
+    <string name="common_manage_access">Gerenciar acesso</string>
+    <string name="common_open_settings">Abrir configurações</string>
+    <string name="common_no_data">Sem registros</string>
+    <string name="common_no_permission_short">Sem permissão</string>
+    <string name="common_error_short">Falha na leitura</string>
+    <string name="common_placeholder">—</string>
+    <string name="common_show_list">Ver em lista</string>
+    <string name="common_show_chart">Ver gráfico</string>
+    <string name="common_disclaimer">Os dados são destinados ao acompanhamento e não substituem avaliação médica.</string>
+    <string name="common_source">Fonte: %1$s</string>
+    <string name="common_today">hoje</string>
+    <string name="common_last_7_days">últimos 7 dias</string>
 
-    <!-- Estatísticas -->
-    <string name="stats_subtitle">Escolha o que você quer analisar</string>
+    <!-- Estados (EmptyState / ErrorState) -->
+    <string name="state_empty_title">Nenhum registro encontrado</string>
+    <string name="state_no_permission_title">Sem permissão para este dado</string>
+    <string name="state_no_permission_msg">O app não tem acesso a este tipo de dado no Health Connect. Você pode liberar só o que quiser.</string>
+    <string name="state_unavailable_title">Health Connect indisponível</string>
+    <string name="state_unavailable_msg">O Health Connect não está instalado ou precisa ser atualizado neste aparelho.</string>
+    <string name="state_error_title">Não foi possível ler os dados</string>
+    <string name="state_error_msg">O Health Connect não respondeu como esperado. Verifique se ele está atualizado e tente de novo.</string>
 
-    <!-- TEXTOS PARA O ONBOARDING-->
-    <string name="onb_title">Bem-vindo!</string>
-    <string name="onb_subtitle">Para funcionar, o app precisa ler alguns dados do Health Connect. Siga os passos abaixo.</string>
+    <!-- ===== Navegação ===== -->
+    <string name="nav_home">Início</string>
+    <string name="nav_stats">Estatísticas</string>
+    <string name="nav_reports">Relatórios</string>
+    <string name="nav_settings">Ajustes</string>
 
-    <string name="onb_status_not_installed">⚠️ O Health Connect não está instalado neste aparelho.</string>
-    <string name="onb_status_update">⚠️ O Health Connect precisa ser atualizado.</string>
-    <string name="onb_status_missing">⚠️ Faltam permissões. Conclua os passos abaixo.</string>
-
-    <string name="onb_steps_title">Passo a passo</string>
-    <string name="onb_step_1">1. Toque em \"Conceder permissões\" abaixo.</string>
-    <string name="onb_step_2">2. Na janela do Health Connect, ative as permissões solicitadas (ou toque em \"Permitir tudo\").</string>
-    <string name="onb_step_3">3. Toque em \"Permitir\" para confirmar.</string>
-    <string name="onb_step_4">4. Se a janela não aparecer mais, toque em \"Abrir configurações do Health Connect\", entre em \"Permissões do app\", escolha este app e ative todas as permissões.</string>
-    <string name="onb_step_5">5. Volte para o app. Ele detecta automaticamente e segue para a tela principal.</string>
-
-    <string name="onb_btn_grant">Conceder permissões</string>
+    <!-- ===== Onboarding ===== -->
+    <string name="onb_title">Conecte seus dados de saúde</string>
+    <string name="onb_intro">O Health_APP lê dados que já estão no Health Connect, o serviço do Android onde apps e relógios compatíveis guardam informações de saúde. O app não se conecta diretamente ao relógio.</string>
+    <string name="onb_what_title">O que o app pede para ler</string>
+    <string name="onb_steps_name">Passos</string>
+    <string name="onb_steps_why">Para mostrar sua atividade de cada dia.</string>
+    <string name="onb_hr_name">Frequência cardíaca</string>
+    <string name="onb_hr_why">Para mostrar média, mínima e máxima de hoje.</string>
+    <string name="onb_sleep_name">Sono</string>
+    <string name="onb_sleep_why">Para calcular duração e horários das suas noites.</string>
+    <string name="onb_oxygen_name">Oxigenação do sangue (SpO₂)</string>
+    <string name="onb_oxygen_why">Para mostrar suas medições recentes.</string>
+    <string name="onb_read_only">Somente leitura: o app não grava nem altera seus dados. Você pode liberar só uma parte e mudar isso depois em Ajustes.</string>
+    <string name="onb_btn_connect">Conectar ao Health Connect</string>
+    <string name="onb_btn_later">Agora não</string>
     <string name="onb_btn_install">Instalar Health Connect</string>
     <string name="onb_btn_update">Atualizar Health Connect</string>
-    <string name="onb_btn_settings">Abrir configurações do Health Connect</string>
+    <string name="onb_status_not_installed">O Health Connect não está instalado neste aparelho. Instale-o para ver seus dados, ou continue sem dados por enquanto.</string>
+    <string name="onb_status_update">O Health Connect precisa ser atualizado antes de liberar o acesso.</string>
 
-    <!-- Mostrar dados brutos no MainActivity-->
-    <string name="main_label_steps">Passos (hoje)</string>
-    <string name="main_label_heart_rate">Média de BPM (hoje)</string>
-    <string name="main_label_sleep">Sono médio (7 dias)</string>
-    <string name="main_label_oxygen">Saturação de oxigênio (%)</string>
+    <!-- ===== Início ===== -->
+    <string name="home_title">Sua saúde</string>
+    <string name="home_refresh">Atualizar</string>
+    <string name="home_sync_never">Ainda não atualizado</string>
+    <string name="home_sync_running">Atualizando…</string>
+    <string name="home_sync_ok">Atualizado às %1$s</string>
+    <string name="home_sync_failed">Falha ao atualizar. Mostrando dados de %1$s.</string>
+    <string name="home_sync_failed_no_data">Falha ao atualizar.</string>
+    <string name="home_access_partial">Acesso parcial: %1$d de %2$d tipos de dado liberados.</string>
+    <string name="home_access_none">O app ainda não tem acesso aos seus dados do Health Connect.</string>
+    <string name="home_unavailable">O Health Connect não está disponível neste aparelho.</string>
+    <string name="home_btn_install">Instalar ou atualizar</string>
 
-    <!-- Tela principal: IA e navegação -->
-    <string name="main_ai_title">Comentário geral da IA</string>
-    <string name="main_btn_stats">Ver estatísticas</string>
+    <string name="metric_steps">Passos</string>
+    <string name="metric_heart_rate">Frequência cardíaca</string>
+    <string name="metric_sleep">Sono</string>
+    <string name="metric_oxygen">SpO₂</string>
+    <string name="metric_oxygen_long">Oxigenação do sangue</string>
 
-    <!-- Comum às telas de estatísticas -->
-    <string name="ai_comment_title">Comentário da IA</string>
-    <string name="ai_placeholder">Análise inteligente estará disponível futuramente</string>
-    <string name="common_loading">Carregando…</string>
-    <string name="common_no_permission">Permissão do Health Connect necessária. Abra o app novamente para concedê-la.</string>
-    <string name="common_error">Não foi possível ler os dados: %1$s</string>
+    <string name="home_steps_caption">hoje</string>
+    <string name="home_hr_caption">média de hoje</string>
+    <string name="home_sleep_caption_effective">média de 7 dias · sono efetivo</string>
+    <string name="home_sleep_caption_total">média de 7 dias · duração total</string>
+    <string name="home_oxygen_caption_today">última medição · hoje, %1$s</string>
+    <string name="home_oxygen_caption_date">última medição · %1$s</string>
+    <string name="home_card_cd_nodata">%1$s: %2$s. Toque para ver detalhes.</string>
+    <string name="home_card_cd">%1$s: %2$s, %3$s. Toque para ver detalhes.</string>
 
-    <!-- Estatísticas -->
+    <!-- Unidades -->
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_steps">passos</string>
+    <string name="unit_percent">%</string>
+    <string name="value_bpm">%1$s bpm</string>
+    <string name="value_steps">%1$s passos</string>
+    <string name="value_percent">%1$s%%</string>
+    <string name="duration_hm">%1$dh %2$02dmin</string>
+    <string name="duration_m">%1$dmin</string>
+    <string name="duration_hm_spoken">%1$d horas e %2$d minutos</string>
+
+    <!-- ===== Estatísticas ===== -->
     <string name="stats_title">Estatísticas</string>
-    <string name="stats_btn_steps">Atividade física</string>
-    <string name="stats_btn_heart_rate">Frequência cardíaca</string>
-    <string name="stats_btn_sleep">Sono</string>
+    <string name="stats_subtitle">Escolha um indicador para ver gráficos e detalhes.</string>
+    <string name="stats_steps_desc">Passos por dia · 7 ou 30 dias</string>
+    <string name="stats_hr_desc">Medições de hoje · média, mínima e máxima</string>
+    <string name="stats_sleep_desc">Sessões de sono · 7 ou 30 dias</string>
+    <string name="stats_oxygen_desc">Medições de SpO₂ · 7 ou 30 dias</string>
 
-    <!-- Atividade física -->
+    <!-- Seletor de período -->
+    <string name="period_7">7 dias</string>
+    <string name="period_30">30 dias</string>
+    <string name="period_label">Período</string>
+    <string name="period_range">%1$s a %2$s</string>
+
+    <!-- ===== Atividade física ===== -->
     <string name="steps_title">Atividade física</string>
-    <string name="steps_btn_7">7 dias</string>
-    <string name="steps_btn_30">30 dias</string>
+    <string name="steps_chart_title">Passos por dia</string>
+    <string name="steps_chart_cd">Gráfico de barras de passos por dia, de %1$s a %2$s. %3$d de %4$d dias com registro. Maior valor: %5$s passos.</string>
+    <string name="steps_avg_label">Média diária</string>
+    <string name="steps_avg_note">Considera só os %1$d dias com registro.</string>
+    <string name="steps_days_label">Dias com registro</string>
+    <string name="steps_days_value">%1$d de %2$d</string>
+    <string name="steps_busiest_label">Dia da semana mais movimentado</string>
+    <string name="steps_busiest_value">%1$s · média de %2$s passos</string>
+    <string name="steps_note">Dias sem barra não têm registro no Health Connect. Um dia com registro de 0 passos aparece como 0.</string>
     <string name="steps_empty">Sem registros de passos nos últimos %1$d dias.</string>
-    <string name="steps_average">Média diária: %1$s passos (%2$d de %3$d dias com registro)</string>
-    <string name="steps_busiest">Dia mais movimentado: %1$s (média de %2$s passos)</string>
+    <string name="steps_selected">%1$s: %2$s</string>
 
-    <!-- Frequência cardíaca -->
-    <string name="hr_title">Frequência cardíaca (hoje)</string>
+    <!-- ===== Frequência cardíaca ===== -->
+    <string name="hr_title">Frequência cardíaca</string>
+    <string name="hr_period">Hoje, %1$s</string>
+    <string name="hr_chart_title">Medições de hoje</string>
+    <string name="hr_chart_cd">Gráfico de pontos com %1$d medições de frequência cardíaca de hoje, entre %2$s e %3$s bpm.</string>
+    <string name="hr_avg_label">Média do dia</string>
+    <string name="hr_min_label">Mínima</string>
+    <string name="hr_max_label">Máxima</string>
+    <string name="hr_count_label">Medições</string>
+    <string name="hr_note">A média considera todas as medições registradas hoje; não é sua frequência atual. Intervalos sem pontos não têm medição — o gráfico não liga os pontos.</string>
     <string name="hr_empty">Nenhuma medição de frequência cardíaca registrada hoje.</string>
-    <string name="hr_average">Média: %1$d bpm</string>
-    <string name="hr_min">Menor: %1$d bpm</string>
-    <string name="hr_max">Maior: %1$d bpm</string>
-    <string name="hr_count">%1$d medições</string>
+    <string name="hr_selected">%1$s · %2$s bpm</string>
+    <string name="hr_tap_hint">Toque em um ponto para ver o horário e o valor.</string>
 
-    <!-- Sono -->
-    <string name="sleep_title">Sono (últimos 30 dias)</string>
-    <string name="sleep_empty">Nenhuma sessão de sono registrada nos últimos 30 dias.</string>
-    <string name="sleep_avg_total">Duração média da sessão (total): %1$s</string>
-    <string name="sleep_avg_effective">Duração média de sono efetivo: %1$s</string>
-    <string name="sleep_no_stages">Duração média de sono efetivo: indisponível (sem estágios registrados)</string>
-    <string name="sleep_avg_start">Horário médio de início: %1$s</string>
-    <string name="sleep_avg_end">Horário médio de término: %1$s</string>
-    <string name="sleep_var_start">Variação do início: ±%1$d min</string>
-    <string name="sleep_var_end">Variação do término: ±%1$d min</string>
-    <string name="sleep_sessions_title">Sessões</string>
-    <string name="sleep_session_row">%1$s → %2$s · total %3$s · efetivo %4$s</string>
-    <string name="sleep_effective_unavailable">sem estágios</string>
+    <!-- ===== Sono ===== -->
+    <string name="sleep_title">Sono</string>
+    <string name="sleep_avg_total_label">Duração média da sessão</string>
+    <string name="sleep_avg_effective_label">Sono efetivo médio</string>
+    <string name="sleep_effective_unavailable">Indisponível</string>
+    <string name="sleep_effective_unavailable_note">Sem estágios de sono registrados.</string>
+    <string name="sleep_avg_start_label">Início médio</string>
+    <string name="sleep_avg_end_label">Término médio</string>
+    <string name="sleep_variation">variação de ±%1$d min</string>
+    <string name="sleep_chart_title">Duração por noite</string>
+    <string name="sleep_chart_cd">Gráfico de barras com a duração de %1$d sessões de sono entre %2$s e %3$s.</string>
     <string name="sleep_weekly_title">Média por semana</string>
-    <string name="sleep_week_row">Semana de %1$s (%2$d sessões): total %3$s · efetivo %4$s</string>
+    <string name="sleep_week_row_title">Semana de %1$s</string>
+    <string name="sleep_week_row_value">%1$d sessões · sono efetivo %2$s</string>
+    <string name="sleep_sessions_title">Sessões</string>
+    <string name="sleep_no_stages">sem estágios</string>
+    <string name="sleep_note">A duração da sessão vai do início ao fim registrado. O sono efetivo soma apenas os estágios de sono (leve, profundo, REM) quando o aparelho os registra.</string>
+    <string name="sleep_empty">Nenhuma sessão de sono registrada nos últimos %1$d dias.</string>
+    <string name="state_expanded">expandido</string>
+    <string name="state_collapsed">recolhido</string>
 
-    <!--Pdf-->
-    <string name="onb_btn_download_pdf">Baixar Documento</string>
-    <string name="pdf_saved">Documento salvo na pasta Downloads.</string>
-    <string name="pdf_error">Não foi possível salvar o documento.</string>
-    <string name="pdf_permission_denied">Permissão de armazenamento negada. Não foi possível salvar o documento.</string>
-    <string name="pdf_open_with">Abrir documento com</string>
-    <string name="pdf_generating">Gerando documento…</string>
+    <!-- ===== Oxigenação ===== -->
+    <string name="oxygen_title">Oxigenação do sangue</string>
+    <string name="oxygen_latest_label">Última medição</string>
+    <string name="oxygen_avg_label">Média do período</string>
+    <string name="oxygen_min_label">Menor valor</string>
+    <string name="oxygen_count_label">Medições</string>
+    <string name="oxygen_history_title">Histórico</string>
+    <string name="oxygen_note">Medições de SpO₂ feitas por relógio podem variar com movimento, ajuste da pulseira, temperatura e circulação. O app só exibe os valores registrados; não interpreta nem classifica os resultados.</string>
+    <string name="oxygen_empty">Nenhuma medição de SpO₂ registrada nos últimos %1$d dias.</string>
+
+    <!-- ===== Relatórios ===== -->
+    <string name="reports_title">Relatórios</string>
+    <string name="reports_card_title">Relatório de saúde (PDF)</string>
+    <string name="reports_period_label">Período</string>
+    <string name="reports_period_value">Últimos 30 dias até hoje (%1$s a %2$s)</string>
+    <string name="reports_contents_label">O que entra</string>
+    <string name="reports_contents_value">Passos (7 e 30 dias), frequência cardíaca de hoje, sono (7 e 30 dias) e a última medição de SpO₂ dos últimos 7 dias. Dados sem permissão aparecem como indisponíveis.</string>
+    <string name="reports_format_label">Formato e destino</string>
+    <string name="reports_format_value">PDF salvo na pasta Downloads do aparelho.</string>
+    <string name="reports_btn_generate">Gerar PDF</string>
+    <string name="reports_generating">Gerando relatório…</string>
+    <string name="reports_success">Relatório salvo em Downloads: %1$s</string>
+    <string name="reports_error">Não foi possível gerar o relatório. Verifique o espaço livre no aparelho e tente de novo.</string>
+    <string name="reports_permission_denied">Sem a permissão de armazenamento não é possível salvar o PDF neste Android.</string>
+    <string name="reports_btn_open">Abrir</string>
+    <string name="reports_btn_share">Compartilhar</string>
+    <string name="reports_open_with">Abrir relatório com</string>
+    <string name="reports_share_with">Compartilhar relatório com</string>
+    <string name="reports_no_viewer">Nenhum app para abrir PDF foi encontrado.</string>
+    <string name="reports_confirm_save_title">Salvar relatório com dados de saúde?</string>
+    <string name="reports_confirm_save_msg">O PDF terá seus dados de saúde e ficará na pasta Downloads, onde outros apps com acesso a arquivos podem lê-lo.</string>
+    <string name="reports_confirm_save_btn">Salvar PDF</string>
+    <string name="reports_confirm_share_title">Compartilhar dados de saúde?</string>
+    <string name="reports_confirm_share_msg">Quem receber o arquivo verá todos os dados do relatório. Confira o destinatário antes de enviar.</string>
+    <string name="reports_confirm_share_btn">Escolher app</string>
+
+    <!-- ===== Ajustes ===== -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_section_appearance">Aparência</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Padrão do sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="settings_section_accessibility">Acessibilidade</string>
+    <string name="settings_a11y_system">Texto, contraste e animações</string>
+    <string name="settings_a11y_system_desc">O app segue o tamanho de fonte, o contraste e a redução de animações definidos no Android.</string>
+    <string name="settings_a11y_info">Recursos de acessibilidade do app</string>
+    <string name="settings_a11y_info_desc">Leitor de tela, gráficos em lista e áreas de toque</string>
+    <string name="settings_a11y_info_msg">• Todos os gráficos têm uma versão em lista (botão \"Ver em lista\") e descrição para o TalkBack; cada barra ou ponto pode ser explorado pelo leitor de tela.\n\n• Nenhuma informação depende só de cor: valores, unidades e períodos sempre aparecem em texto.\n\n• Os botões têm área de toque de pelo menos 48 × 48 dp.\n\n• Para aumentar o texto ou o contraste, use as configurações de acessibilidade do Android: o app acompanha essas opções.</string>
+    <string name="settings_section_data">Dados e privacidade</string>
+    <string name="settings_permissions">Permissões do Health Connect</string>
+    <string name="settings_permissions_desc">%1$d de %2$d tipos de dado liberados</string>
+    <string name="settings_permissions_unavailable">Health Connect indisponível</string>
+    <string name="settings_privacy">Como seus dados são usados</string>
+    <string name="settings_privacy_desc">O que o app lê, guarda e compartilha</string>
+    <string name="settings_privacy_msg">• O app apenas lê passos, frequência cardíaca, sono e SpO₂ do Health Connect. Ele não grava nem altera dados.\n\n• Os dados são lidos na hora e mostrados na tela. O app não tem acesso à internet e não envia dados para servidores.\n\n• Só sai do app o relatório em PDF que você decidir gerar. Ele fica na pasta Downloads e só é enviado a alguém se você escolher compartilhar.\n\n• Você pode retirar o acesso a qualquer momento em \"Permissões do Health Connect\".</string>
+    <string name="settings_section_help">Ajuda</string>
+    <string name="settings_faq">Central de ajuda</string>
+    <string name="settings_faq_desc">Perguntas frequentes e solução de problemas</string>
+    <string name="settings_section_about">Sobre</string>
+    <string name="settings_about">Sobre o app</string>
+    <string name="settings_about_desc">Versão %1$s</string>
+    <string name="settings_about_msg">Health_APP — versão %1$s.\n\nProjeto acadêmico desenvolvido em conjunto para as disciplinas de Interface Humano-Computador (IHC) e Programação para Dispositivos Móveis (PDM). Exibe dados de saúde lidos do Health Connect para acompanhamento pessoal.\n\nOs dados são destinados ao acompanhamento e não substituem avaliação médica.</string>
+    <string name="settings_no_hc_settings">Não foi possível abrir as configurações do Health Connect.</string>
+
+    <!-- ===== FAQ ===== -->
+    <string name="faq_title">Central de ajuda</string>
+    <string name="faq_search_hint">Buscar pergunta</string>
+    <string name="faq_cat_all">Todas</string>
+    <string name="faq_cat_data">Dados e sincronização</string>
+    <string name="faq_cat_permissions">Permissões</string>
+    <string name="faq_cat_terms">Termos</string>
+    <string name="faq_cat_privacy">Relatórios e privacidade</string>
+    <string name="faq_empty">Nenhuma pergunta encontrada para \"%1$s\".</string>
+    <string name="faq_results">%1$d perguntas</string>
+    <string name="faq_manage_permissions">Gerenciar permissões do Health Connect</string>
+
+    <string name="faq_q_sync">Como os dados chegam ao app?</string>
+    <string name="faq_a_sync">O relógio sincroniza com o app dele (por exemplo, Samsung Health ou Fitbit), que grava os dados no Health Connect. O Health_APP lê do Health Connect. O botão \"Atualizar\" relê o Health Connect; ele não sincroniza o relógio. Se um dado novo não aparecer, abra o app do relógio para forçar a sincronização e depois toque em Atualizar.</string>
+    <string name="faq_q_nodata">Por que não aparecem dados?</string>
+    <string name="faq_a_nodata">As causas mais comuns são: 1) a permissão daquele tipo de dado não foi liberada; 2) o app do relógio não grava esse dado no Health Connect (confira nas configurações do Health Connect, em \"Apps\"); 3) ainda não há registros no período escolhido. \"Sem registros\" significa ausência de dados, não zero.</string>
+    <string name="faq_q_stale">O que significa \"Mostrando dados de…\"?</string>
+    <string name="faq_a_stale">A última tentativa de leitura falhou. O app continua mostrando os últimos dados lidos com sucesso e informa o horário deles. Toque em Atualizar para tentar de novo.</string>
+    <string name="faq_q_permissions">Quais permissões são necessárias?</string>
+    <string name="faq_a_permissions">Somente leitura de passos, frequência cardíaca, sono e oxigenação (SpO₂). Nenhuma é obrigatória: o que não for liberado aparece como \"Sem permissão\". Quais dados existem depende do aparelho e do app que grava no Health Connect.</string>
+    <string name="faq_q_revoke">Como libero ou retiro o acesso?</string>
+    <string name="faq_a_revoke">Em Ajustes › Permissões do Health Connect, ou nas configurações do Android › Health Connect › Permissões do app. As mudanças valem na próxima atualização.</string>
+    <string name="faq_q_bpm">O que é bpm?</string>
+    <string name="faq_a_bpm">Batimentos por minuto: quantas vezes o coração bate em um minuto. O app mostra a média, a mínima e a máxima das medições registradas no dia. A média do dia não é a sua frequência neste momento.</string>
+    <string name="faq_q_spo2">O que é SpO₂?</string>
+    <string name="faq_a_spo2">É a estimativa da porcentagem de oxigênio no sangue, medida pelo sensor óptico do relógio. O valor pode variar com movimento, ajuste da pulseira e temperatura da pele.</string>
+    <string name="faq_q_sleep">Duração da sessão × sono efetivo</string>
+    <string name="faq_a_sleep">A duração da sessão vai do início ao fim registrados (inclui períodos acordado). O sono efetivo soma só os estágios de sono — leve, profundo e REM — e só existe quando o aparelho registra estágios.</string>
+    <string name="faq_q_average">Como a média de passos é calculada?</string>
+    <string name="faq_a_average">É a média apenas dos dias que têm registro no período. Dias sem registro não entram na conta, para não puxar a média para baixo. O número de dias considerados aparece logo abaixo da média.</string>
+    <string name="faq_q_report">O que vai no relatório em PDF?</string>
+    <string name="faq_a_report">Passos de 7 e 30 dias, frequência cardíaca de hoje, sono de 7 e 30 dias e a última SpO₂ dos últimos 7 dias. O arquivo fica na pasta Downloads; o app pede confirmação antes de salvar e antes de compartilhar.</string>
+    <string name="faq_q_privacy">Meus dados saem do aparelho?</string>
+    <string name="faq_a_privacy">Não automaticamente. O app não tem acesso à internet. Os dados só saem do aparelho se você compartilhar o PDF do relatório.</string>
+    <string name="faq_q_accuracy">Os dados do relógio são precisos?</string>
+    <string name="faq_a_accuracy">Relógios e pulseiras dão estimativas úteis para acompanhar tendências, mas podem errar, principalmente em movimento ou com a pulseira solta. A precisão depende do aparelho.</string>
+    <string name="faq_q_diagnosis">O app faz diagnóstico?</string>
+    <string name="faq_a_diagnosis">Não. O app mostra dados para acompanhamento pessoal e não emite alertas clínicos, diagnósticos ou recomendações de tratamento. Em caso de sintomas ou dúvidas, procure um profissional de saúde.</string>
+
+    <!-- Gráficos (complementos) -->
+    <string name="chart_tap_hint_bar">Toque em uma barra para ver o valor.</string>
+    <string name="hr_hour_label">%1$02dh–%2$02dh</string>
+    <string name="hr_hour_detail">mín. %1$s · máx. %2$s · %3$d medições</string>
+    <string name="sleep_bar_cd">Sessão de %1$s a %2$s: %3$s</string>
+    <string name="sleep_selected">%1$s → %2$s: %3$s</string>
+    <string name="sleep_session_summary">%1$s · efetivo %2$s</string>
+    <string name="sleep_session_details">Início: %1$s\nTérmino: %2$s\nDuração da sessão: %3$s\nSono efetivo: %4$s</string>
 </resources>

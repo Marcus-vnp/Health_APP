@@ -1,18 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tokens de cor — tema CLARO.
+    Os acentos claros são versões escurecidas dos acentos do tema escuro para manter
+    contraste >= 4,5:1 sobre branco (ver docs/DESIGN_SYSTEM.md).
+-->
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Paleta do app (tema claro) -->
-    <color name="health_primary">#006A60</color>
-    <color name="health_on_primary">#FFFFFF</color>
-    <color name="health_primary_container">#BDEFE6</color>
-    <color name="health_on_primary_container">#00201C</color>
-    <color name="health_secondary_container">#CCE8E2</color>
-    <color name="health_on_secondary_container">#05201C</color>
-    <color name="health_background">#F5FBF9</color>
-    <color name="health_on_background">#171D1C</color>
-    <color name="health_surface_variant">#E3EEEA</color>
-    <color name="health_on_surface_variant">#3F4947</color>
-    <color name="health_outline_variant">#BFC9C5</color>
+    <!-- Base -->
+    <color name="hc_background">#F6F6F9</color>
+    <color name="hc_surface">#FFFFFF</color>
+    <color name="hc_surface_high">#EEEEF3</color>
+    <color name="hc_on_surface">#16181F</color>
+    <color name="hc_on_surface_variant">#4B5263</color>
+    <color name="hc_outline">#767C8E</color>
+    <color name="hc_outline_variant">#E1E3EA</color>
+
+    <!-- Marca -->
+    <color name="hc_primary">#5B3CC4</color>
+    <color name="hc_on_primary">#FFFFFF</color>
+    <color name="hc_primary_container">#E9E3FB</color>
+    <color name="hc_on_primary_container">#24135E</color>
+
+    <!-- Estados -->
+    <color name="hc_error">#B3261E</color>
+    <color name="hc_on_error">#FFFFFF</color>
+    <color name="hc_error_container">#FBE4E2</color>
+    <color name="hc_on_error_container">#410E0B</color>
+    <color name="hc_warning_container">#FFF1D6</color>
+    <color name="hc_on_warning_container">#3D2A00</color>
+
+    <!-- Acentos por indicador (texto, ícones e gráficos) -->
+    <color name="hc_activity">#047857</color>
+    <color name="hc_heart">#BE123C</color>
+    <color name="hc_sleep">#1D4ED8</color>
+    <color name="hc_oxygen">#0E7490</color>
 </resources>

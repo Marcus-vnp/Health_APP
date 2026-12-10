@@ -1,22 +1,52 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Tema base do app. As cores vêm de colors.xml (claro) e values-night/colors.xml (escuro). -->
+    <!--
+        Tema único DayNight: as cores vêm de values/colors.xml (claro) e
+        values-night/colors.xml (escuro). Não sobrescreva este tema em values-night,
+        senão o modo escuro perde a paleta do app.
+    -->
     <style name="Base.Theme.Health_APP" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/health_primary</item>
-        <item name="colorOnPrimary">@color/health_on_primary</item>
-        <item name="colorPrimaryContainer">@color/health_primary_container</item>
-        <item name="colorOnPrimaryContainer">@color/health_on_primary_container</item>
-        <item name="colorSecondaryContainer">@color/health_secondary_container</item>
-        <item name="colorOnSecondaryContainer">@color/health_on_secondary_container</item>
-        <item name="android:colorBackground">@color/health_background</item>
-        <item name="colorSurface">@color/health_background</item>
-        <item name="colorOnBackground">@color/health_on_background</item>
-        <item name="colorOnSurface">@color/health_on_background</item>
-        <item name="colorSurfaceVariant">@color/health_surface_variant</item>
-        <item name="colorOnSurfaceVariant">@color/health_on_surface_variant</item>
-        <item name="colorOutlineVariant">@color/health_outline_variant</item>
+        <item name="colorPrimary">@color/hc_primary</item>
+        <item name="colorOnPrimary">@color/hc_on_primary</item>
+        <item name="colorPrimaryContainer">@color/hc_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/hc_on_primary_container</item>
+        <item name="colorSecondary">@color/hc_primary</item>
+        <item name="colorOnSecondary">@color/hc_on_primary</item>
+        <item name="colorSecondaryContainer">@color/hc_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/hc_on_primary_container</item>
+        <item name="colorTertiary">@color/hc_sleep</item>
+
+        <item name="android:colorBackground">@color/hc_background</item>
+        <item name="colorOnBackground">@color/hc_on_surface</item>
+        <item name="colorSurface">@color/hc_background</item>
+        <item name="colorOnSurface">@color/hc_on_surface</item>
+        <item name="colorSurfaceVariant">@color/hc_surface_high</item>
+        <item name="colorOnSurfaceVariant">@color/hc_on_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/hc_surface</item>
+        <item name="colorSurfaceContainerLow">@color/hc_surface</item>
+        <item name="colorSurfaceContainer">@color/hc_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/hc_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/hc_surface_high</item>
+        <item name="colorOutline">@color/hc_outline</item>
+        <item name="colorOutlineVariant">@color/hc_outline_variant</item>
+
+        <item name="colorError">@color/hc_error</item>
+        <item name="colorOnError">@color/hc_on_error</item>
+        <item name="colorErrorContainer">@color/hc_error_container</item>
+        <item name="colorOnErrorContainer">@color/hc_on_error_container</item>
+
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+
+        <item name="materialCardViewStyle">@style/Widget.HealthApp.Card</item>
+        <item name="toolbarStyle">@style/Widget.HealthApp.Toolbar</item>
+        <item name="bottomNavigationStyle">@style/Widget.HealthApp.BottomNavigation</item>
+        <item name="navigationRailStyle">@style/Widget.HealthApp.NavigationRail</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.HealthApp.Dialog</item>
     </style>
 
     <style name="Theme.Health_APP" parent="Base.Theme.Health_APP" />
+
+    <style name="ThemeOverlay.HealthApp.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurfaceContainerHigh">@color/hc_surface</item>
+    </style>
 </resources>

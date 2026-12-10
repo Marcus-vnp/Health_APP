@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              xmlns:app="http://schemas.android.com/apk/res-auto"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="?android:attr/colorBackground"
-              android:fitsSystemWindows="true"
-              android:orientation="vertical">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
@@ -13,12 +14,10 @@
         android:layout_height="?attr/actionBarSize"
         app:navigationContentDescription="@string/common_back"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="?attr/colorOnBackground"
-        app:title="@string/steps_title"
-        app:titleTextAppearance="?attr/textAppearanceTitleLarge"
-        app:titleTextColor="?attr/colorOnBackground" />
+        app:title="@string/steps_title" />
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -27,97 +26,119 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_2"
+            android:paddingBottom="@dimen/space_4">
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/toggleDays"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <Button
-                    android:id="@+id/btn7Days"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/steps_btn_7" />
-
-                <Button
-                    android:id="@+id/btn30Days"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/steps_btn_30" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
+            <include
+                android:id="@+id/period"
+                layout="@layout/view_period_selector" />
 
             <TextView
-                android:id="@+id/tvStatus"
+                android:id="@+id/range"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:gravity="center"
-                android:textAppearance="@style/TextAppearance.HealthApp.Status" />
+                android:layout_marginTop="@dimen/space_2"
+                android:textAppearance="@style/TextAppearance.HealthApp.Caption"
+                tools:text="03/12 a 09/12" />
+
+            <include
+                android:id="@+id/state"
+                layout="@layout/view_state"
+                android:visibility="gone" />
 
             <LinearLayout
-                android:id="@+id/contentLayout"
+                android:id="@+id/content"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:orientation="vertical"
-                android:visibility="gone">
+                android:visibility="gone"
+                tools:visibility="visible">
 
-                <!-- Gráfico -->
+                <!-- AccessibleChart: gráfico + resumo textual + alternativa em lista -->
                 <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.HealthApp.Card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <com.example.health_app.ui.BarChartView
-                        android:id="@+id/chart"
-                        android:layout_width="match_parent"
-                        android:layout_height="240dp"
-                        android:paddingStart="16dp"
-                        android:paddingTop="12dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="8dp" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Resumo -->
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.HealthApp.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp">
+                    android:layout_marginTop="@dimen/space_3">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="20dp">
+                        android:paddingHorizontal="@dimen/card_padding"
+                        android:paddingTop="@dimen/space_2"
+                        android:paddingBottom="@dimen/card_padding">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/chartTitle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:accessibilityHeading="true"
+                                android:text="@string/steps_chart_title"
+                                android:textAppearance="@style/TextAppearance.HealthApp.Title" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/toggleList"
+                                style="@style/Widget.Material3.Button.TextButton.Icon"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="-12dp"
+                                android:minHeight="@dimen/touch_target"
+                                android:text="@string/common_show_list"
+                                app:icon="@drawable/ic_list" />
+                        </LinearLayout>
+
+                        <com.example.health_app.ui.BarChartView
+                            android:id="@+id/chart"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/chart_height"
+                            android:layout_marginTop="@dimen/space_2" />
 
                         <TextView
-                            android:id="@+id/tvAverage"
+                            android:id="@+id/selection"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textAppearance="@style/TextAppearance.HealthApp.Body" />
+                            android:layout_marginTop="@dimen/space_2"
+                            android:accessibilityLiveRegion="polite"
+                            android:textAppearance="@style/TextAppearance.HealthApp.Caption"
+                            tools:text="Toque em uma barra para ver o valor." />
 
-                        <com.google.android.material.divider.MaterialDivider
+                        <LinearLayout
+                            android:id="@+id/list"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginVertical="12dp" />
-
-                        <TextView
-                            android:id="@+id/tvBusiest"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="@style/TextAppearance.HealthApp.Body" />
+                            android:orientation="vertical"
+                            android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+                <LinearLayout
+                    android:id="@+id/tiles"
+                    android:orientation="vertical"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="-4dp"
+                    android:layout_marginTop="@dimen/space_2">
+                    <include android:id="@+id/tileAvg" layout="@layout/view_stat_tile" />
+                    <include android:id="@+id/tileDays" layout="@layout/view_stat_tile" />
+                    <include android:id="@+id/tileBusiest" layout="@layout/view_stat_tile" />
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:text="@string/steps_note"
+                    android:textAppearance="@style/TextAppearance.HealthApp.Small" />
             </LinearLayout>
 
-            <include layout="@layout/include_ai_comment" />
-
+            <include layout="@layout/view_disclaimer" />
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

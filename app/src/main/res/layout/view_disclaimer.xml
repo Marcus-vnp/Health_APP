@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HealthDisclaimer: aviso discreto, sem alarme. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_6"
+    android:focusable="true"
+    android:orientation="horizontal"
+    android:paddingBottom="@dimen/space_4">
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginTop="1dp"
+        android:layout_marginEnd="@dimen/space_2"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_info"
+        app:tint="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="@string/common_disclaimer"
+        android:textAppearance="@style/TextAppearance.HealthApp.Small" />
+</LinearLayout>

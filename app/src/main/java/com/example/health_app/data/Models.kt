@@ -64,8 +64,29 @@ data class SleepStats(
 
 data class OxygenReading(
     val percentage: Int,
-    val time: LocalDateTime               // horário local da medição
+    val time: LocalDateTime,              // horário local da medição
+    val source: String? = null            // pacote do app que gravou o dado no Health Connect
 )
+
+data class OxygenStats(
+    val readings: List<OxygenReading>,    // mais recente primeiro
+    val latest: OxygenReading,
+    val average: Double,
+    val min: Int,
+    val max: Int
+)
+
+// Situação do Health Connect e das permissões de leitura
+data class AccessState(
+    val sdkStatus: Int,
+    val granted: Set<String>,
+    val required: Set<String>
+) {
+    val available: Boolean get() = sdkStatus == androidx.health.connect.client.HealthConnectClient.SDK_AVAILABLE
+    val grantedCount: Int get() = required.count { it in granted }
+    val all: Boolean get() = available && grantedCount == required.size
+    val none: Boolean get() = grantedCount == 0
+}
 
 data class HealthReport(
     val generatedAt: LocalDateTime,

@@ -1,81 +1,83 @@
 package com.example.health_app
 
 import android.os.Bundle
-import android.view.View
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
+import androidx.activity.viewModels
 import com.example.health_app.data.HealthRepository
+import com.example.health_app.data.StepsStats
+import com.example.health_app.databinding.ActivityStepsBinding
 import com.example.health_app.ui.BarChartView
-import com.example.health_app.ui.renderLoading
-import com.example.health_app.ui.renderState
-import com.google.android.material.button.MaterialButtonToggleGroup
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import java.text.NumberFormat
-import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
-import java.util.Locale
-import kotlin.math.roundToInt
-import com.example.health_app.ui.setupToolbar
+import com.example.health_app.ui.DetailActivity
+import com.example.health_app.ui.FULL_ROW
+import com.example.health_app.ui.Format
+import com.example.health_app.ui.adaptColumns
+import com.example.health_app.ui.addValueRow
+import com.example.health_app.ui.set
+import com.example.health_app.ui.setupChartListToggle
 
-class StepsActivity : AppCompatActivity() {
+class StepsActivity : DetailActivity<StepsStats>() {
 
-    private val repository by lazy { HealthRepository(this) }
-
-    private lateinit var tvStatus: TextView
-    private lateinit var content: View
-    private lateinit var chart: BarChartView
-    private lateinit var tvAverage: TextView
-    private lateinit var tvBusiest: TextView
-    private lateinit var tvAiComment: TextView
-
-    private var loadJob: Job? = null
+    override val vm: StepsViewModel by viewModels()
+    override val permission = HealthRepository.STEPS
+    private lateinit var b: ActivityStepsBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_steps)
-
-        tvStatus = findViewById(R.id.tvStatus)
-        content = findViewById(R.id.contentLayout)
-        chart = findViewById(R.id.chart)
-        tvAverage = findViewById(R.id.tvAverage)
-        tvBusiest = findViewById(R.id.tvBusiest)
-        tvAiComment = findViewById(R.id.tvAiComment)
-
-        // Ponto de substituição futura: trocar por o comentário gerado pela IA
-        tvAiComment.setText(R.string.ai_placeholder)
-
-        val toggle = findViewById<MaterialButtonToggleGroup>(R.id.toggleDays)
-        toggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (isChecked) load(if (checkedId == R.id.btn30Days) 30 else 7)
-        }
-        toggle.check(R.id.btn7Days) // dispara o primeiro carregamento
+        b = ActivityStepsBinding.inflate(layoutInflater)
+        setContentView(b.root)
+        b.tileBusiest.root.tag = FULL_ROW // o dia mais movimentado ocupa a linha inteira
+        b.tiles.adaptColumns()
+        b.chart.setAccentColor(getColor(R.color.hc_activity))
+        setupChartListToggle(b.toggleList, b.chart, b.list, b.selection, vm.showList) { vm.showList = it }
+        setupDetail(b.toolbar, b.state, b.content, b.range, b.period)
     }
 
-    private fun load(days: Int) {
-        loadJob?.cancel()
-        renderLoading(tvStatus, content)
-        loadJob = lifecycleScope.launch {
-            val state = repository.loadSteps(days)
-            renderState(state, tvStatus, content, getString(R.string.steps_empty, days)) { stats ->
-                val number = NumberFormat.getInstance()
-                val dayFormat = DateTimeFormatter.ofPattern("dd/MM")
+    override fun emptyMessage(days: Int) = getString(R.string.steps_empty, days)
 
-                chart.setData(stats.days.map { it.date.format(dayFormat) to it.steps })
+    override fun bind(data: StepsStats) {
+        val noRecord = getString(R.string.common_no_data)
+        fun valueText(v: Long?) = v?.let { getString(R.string.value_steps, Format.number(it)) } ?: noRecord
 
-                tvAverage.text = getString(
-                    R.string.steps_average,
-                    number.format(stats.averagePerDay.roundToInt()),
-                    stats.days.count { it.steps != null },
-                    stats.days.size
-                )
-                tvBusiest.text = getString(
-                    R.string.steps_busiest,
-                    stats.busiestWeekday.getDisplayName(TextStyle.FULL, Locale.getDefault()),
-                    number.format(stats.busiestWeekdayAverage.roundToInt())
-                )
-            }
+        val withData = data.days.count { it.steps != null }
+        val first = data.days.first().date
+        val last = data.days.last().date
+
+        // Gráfico
+        b.chart.setData(data.days.map { d ->
+            BarChartView.Bar(
+                label = Format.dayMonth(d.date),
+                value = d.steps?.toDouble(),
+                description = "${Format.weekdayDayMonth(d.date)}: ${valueText(d.steps)}"
+            )
+        })
+        b.chart.valueFormatter = { Format.number(it) }
+        b.chart.contentDescription = getString(
+            R.string.steps_chart_cd, Format.dayMonth(first), Format.dayMonth(last), withData, data.days.size,
+            Format.number(data.days.maxOf { it.steps ?: 0L })
+        )
+        b.selection.setText(R.string.chart_tap_hint_bar)
+        b.chart.onSelected = { i ->
+            val d = data.days[i]
+            b.selection.text = getString(R.string.steps_selected, Format.weekdayDayMonth(d.date), valueText(d.steps))
         }
+
+        // Alternativa em lista (mais recente primeiro)
+        b.list.removeAllViews()
+        data.days.asReversed().forEach { d -> b.list.addValueRow(Format.weekdayDayMonth(d.date), valueText(d.steps)) }
+
+        // Resumo
+        b.tileAvg.set(
+            getString(R.string.steps_avg_label),
+            getString(R.string.value_steps, Format.number(data.averagePerDay)),
+            getString(R.string.steps_avg_note, withData)
+        )
+        b.tileDays.set(getString(R.string.steps_days_label), getString(R.string.steps_days_value, withData, data.days.size))
+        b.tileBusiest.set(
+            getString(R.string.steps_busiest_label),
+            getString(
+                R.string.steps_busiest_value,
+                Format.weekdayName(data.busiestWeekday),
+                Format.number(data.busiestWeekdayAverage)
+            )
+        )
     }
 }

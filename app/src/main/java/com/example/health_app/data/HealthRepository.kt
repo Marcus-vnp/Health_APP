@@ -34,6 +34,14 @@ class HealthRepository(context: Context) {
     private val sleepPermission = HealthPermission.getReadPermission(SleepSessionRecord::class)
     private val oxygenPermission = HealthPermission.getReadPermission(OxygenSaturationRecord::class)
 
+    companion object {
+        val REQUIRED: Set<String> get() = com.example.health_app.HealthConfig.REQUIRED_PERMISSIONS
+        val STEPS = HealthPermission.getReadPermission(StepsRecord::class)
+        val HEART_RATE = HealthPermission.getReadPermission(HeartRateRecord::class)
+        val SLEEP = HealthPermission.getReadPermission(SleepSessionRecord::class)
+        val OXYGEN = HealthPermission.getReadPermission(OxygenSaturationRecord::class)
+    }
+
     // Média de BPM pelo proprio Helath Connection
     suspend fun loadAverageBpmToday(): LoadState<Long> = load(heartRatePermission) {
         val start = LocalDate.now().atStartOfDay(zone).toInstant()
@@ -45,8 +53,37 @@ class HealthRepository(context: Context) {
         )[HeartRateRecord.BPM_AVG]
     }
 
+    // Passos de hoje. Sem registro -> Empty (não vira 0); 0 registrado continua 0.
+    suspend fun loadStepsToday(): LoadState<Long> = load(stepsPermission) {
+        val start = LocalDate.now().atStartOfDay(zone).toInstant()
+        client.aggregate(
+            AggregateRequest(
+                setOf(StepsRecord.COUNT_TOTAL),
+                TimeRangeFilter.between(start, Instant.now())
+            )
+        )[StepsRecord.COUNT_TOTAL]
+    }
+
+    fun accessState(granted: Set<String>): AccessState =
+        AccessState(HealthConnectClient.getSdkStatus(appContext), granted, REQUIRED)
+
+    // Estado atual do Health Connect e das permissões (nunca lança exceção)
+    suspend fun loadAccess(): AccessState {
+        val status = HealthConnectClient.getSdkStatus(appContext)
+        if (status != HealthConnectClient.SDK_AVAILABLE) return AccessState(status, emptySet(), REQUIRED)
+        val granted = try {
+            client.permissionController.getGrantedPermissions()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptySet()
+        }
+        return AccessState(status, granted, REQUIRED)
+    }
+
     suspend fun loadSteps(days: Int): LoadState<StepsStats> = load(stepsPermission) {
-        val start = LocalDate.now().minusDays(days - 1L).atStartOfDay()
+        val firstDay = LocalDate.now().minusDays(days - 1L)
+        val start = firstDay.atStartOfDay()
         val buckets = client.aggregateGroupByPeriod(
             AggregateGroupByPeriodRequest(
                 metrics = setOf(StepsRecord.COUNT_TOTAL),
@@ -54,10 +91,8 @@ class HealthRepository(context: Context) {
                 timeRangeSlicer = Period.ofDays(1)
             )
         )
-        val daily = buckets.map {
-            DailySteps(it.startTime.toLocalDate(), it.result[StepsRecord.COUNT_TOTAL])
-        }
-        StatsCalculator.steps(daily)
+        val byDay = buckets.associate { it.startTime.toLocalDate() to it.result[StepsRecord.COUNT_TOTAL] }
+        StatsCalculator.steps(StatsCalculator.fillDays(firstDay, days, byDay))
     }
 
     suspend fun loadHeartRate(date: LocalDate = LocalDate.now()): LoadState<HeartRateStats> =
@@ -91,10 +126,22 @@ class HealthRepository(context: Context) {
                 pageSize = 1
             )
         ).records.firstOrNull()
-        record?.let {
-            OxygenReading(it.percentage.value.roundToInt(), it.time.atZone(zone).toLocalDateTime())
-        }
+        record?.toReading()
     }
+
+    // Todas as medições de SpO2 dos últimos [days] dias (hoje incluso)
+    suspend fun loadOxygen(days: Int): LoadState<OxygenStats> = load(oxygenPermission) {
+        val start = LocalDate.now().minusDays(days - 1L).atStartOfDay(zone).toInstant()
+        val readings = readAll<OxygenSaturationRecord>(TimeRangeFilter.between(start, Instant.now()))
+            .map { it.toReading() }
+        StatsCalculator.oxygen(readings)
+    }
+
+    private fun OxygenSaturationRecord.toReading() = OxygenReading(
+        percentage.value.roundToInt(),
+        time.atZone(zone).toLocalDateTime(),
+        metadata.dataOrigin.packageName.ifBlank { null }
+    )
 
     // Verificacao de permissoes
     private suspend fun <T> load(permission: String, block: suspend () -> T?): LoadState<T> {

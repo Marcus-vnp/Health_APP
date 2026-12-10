@@ -1,40 +1,104 @@
 <resources>
-    <!-- Card padrão do app -->
-    <style name="Widget.HealthApp.Card" parent="Widget.Material3.CardView.Filled">
-        <item name="cardCornerRadius">24dp</item>
-        <item name="cardBackgroundColor">?attr/colorSurfaceVariant</item>
+    <!-- Card padrão: superfície lisa, borda discreta, sem sombra. -->
+    <style name="Widget.HealthApp.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">@dimen/card_radius</item>
+        <item name="cardBackgroundColor">@color/hc_surface</item>
+        <item name="strokeColor">@color/hc_outline_variant</item>
+        <item name="strokeWidth">@dimen/card_stroke</item>
+        <item name="cardElevation">0dp</item>
     </style>
 
-    <!-- Card com destaque (comentário da IA) -->
-    <style name="Widget.HealthApp.Card.Highlight">
-        <item name="cardBackgroundColor">?attr/colorPrimaryContainer</item>
+    <!-- Aviso (acesso parcial, dado desatualizado). -->
+    <style name="Widget.HealthApp.Card.Notice">
+        <item name="cardBackgroundColor">@color/hc_warning_container</item>
+        <item name="strokeWidth">0dp</item>
     </style>
 
-    <!-- Textos -->
-    <style name="TextAppearance.HealthApp.MetricValue" parent="TextAppearance.Material3.DisplaySmall">
+
+    <style name="Widget.HealthApp.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="titleTextAppearance">@style/TextAppearance.HealthApp.TitleLarge</item>
+        <item name="titleTextColor">?attr/colorOnSurface</item>
+        <item name="navigationIconTint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.HealthApp.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">@color/hc_surface</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.HealthApp.NavIndicator</item>
+    </style>
+
+    <style name="Widget.HealthApp.NavigationRail" parent="Widget.Material3.NavigationRailView">
+        <item name="backgroundTint">@color/hc_surface</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.HealthApp.NavIndicator</item>
+    </style>
+
+    <style name="Widget.HealthApp.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/hc_primary_container</item>
+    </style>
+
+    <!-- Seletor de período (7 / 30 dias). -->
+    <style name="Widget.HealthApp.PeriodButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="strokeColor">@color/hc_outline</item>
+    </style>
+
+    <!-- Linha de lista clicável (Estatísticas, Ajustes). -->
+    <style name="Widget.HealthApp.ListRow" parent="">
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingStart">@dimen/card_padding</item>
+        <item name="android:paddingEnd">@dimen/space_3</item>
+        <item name="android:paddingTop">@dimen/space_3</item>
+        <item name="android:paddingBottom">@dimen/space_3</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Tipografia (Roboto do sistema; tamanhos em sp seguem a escala de fonte do Android). -->
+    <style name="TextAppearance.HealthApp.Headline" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <style name="TextAppearance.HealthApp.MetricLabel" parent="TextAppearance.Material3.BodyMedium">
+    <style name="TextAppearance.HealthApp.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.HealthApp.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.HealthApp.Overline" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <style name="TextAppearance.HealthApp.CardTitle" parent="TextAppearance.Material3.TitleMedium">
+    <style name="TextAppearance.HealthApp.MetricValue" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="TextAppearance.HealthApp.MetricValueSmall" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
     </style>
 
     <style name="TextAppearance.HealthApp.Body" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
-    <style name="TextAppearance.HealthApp.Caption" parent="TextAppearance.Material3.BodySmall">
+    <style name="TextAppearance.HealthApp.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.HealthApp.Caption" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <!-- Mensagem de status (carregando / vazio / erro) -->
-    <style name="TextAppearance.HealthApp.Status" parent="TextAppearance.Material3.BodyLarge">
+    <style name="TextAppearance.HealthApp.Small" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 </resources>
