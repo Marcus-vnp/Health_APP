@@ -2,7 +2,7 @@
 <!--
     Tokens de cor — tema CLARO.
     Os acentos claros são versões escurecidas dos acentos do tema escuro para manter
-    contraste >= 4,5:1 sobre branco (ver docs/DESIGN_SYSTEM.md).
+    contraste >= 4,5:1 sobre branco.
 -->
 <resources>
     <color name="black">#FF000000</color>
@@ -36,4 +36,5 @@
     <color name="hc_heart">#BE123C</color>
     <color name="hc_sleep">#1D4ED8</color>
     <color name="hc_oxygen">#0E7490</color>
+    <color name="ic_launcher_background">#6B27DC</color>
 </resources>

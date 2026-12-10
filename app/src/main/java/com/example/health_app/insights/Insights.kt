@@ -142,18 +142,42 @@ object ChatPrompt {
     const val NO_DATA = "Não tenho esse dado nos seus registros."
 
     fun build(findings: List<Finding>, question: String): String = buildString {
-        appendLine("Você é o assistente de um app de acompanhamento de saúde. Responda à pergunta usando apenas os fatos abaixo.")
+        appendLine("Você é o assistente de um app de acompanhamento de saúde. Responda à pergunta usando apenas os registros abaixo.")
         appendLine("Regras:")
-        appendLine("- Use só os fatos. Não invente números, datas nem informações; copie os números como estão escritos.")
-        appendLine("- Se os fatos não responderem à pergunta, responda apenas: \"$NO_DATA\"")
+        appendLine("- Use só os registros. Não invente números, datas nem informações; copie os números e as datas como estão escritos.")
+        appendLine("- Se os registros não responderem à pergunta, responda apenas: \"$NO_DATA\"")
         appendLine("- Não faça diagnóstico, não cite doenças, não diga se um valor é normal, bom ou ruim e não recomende remédios ou tratamentos.")
         appendLine("- Escreva em português do Brasil, falando com a pessoa (\"você\"), em tom neutro e gentil, em no máximo 3 frases, sem listas.")
         appendLine()
-        appendLine("Fatos:")
+        appendLine("Registros:")
         findings.forEach { appendLine("- ${it.text}") }
         appendLine()
         appendLine("Pergunta: ${question.trim()}")
         append("Resposta:")
+    }
+}
+
+/**
+ * Escolhe os fatos do assunto da pergunta. Modelos pequenos confundem assuntos quando recebem
+ * tudo (ex.: usar a data de uma noite de sono como "dia com mais passos"); com menos fatos, a
+ * resposta e a conferência ficam mais confiáveis. Sem assunto reconhecido, vão todos os fatos.
+ */
+object FactRouter {
+    private val KEYWORDS = mapOf(
+        Metric.STEPS to listOf("passo", "andei", "andar", "caminh", "movimentad", "atividade", "ativo", "ativa"),
+        Metric.SLEEP to listOf("sono", "dorm", "acord", "noite", "deitei", "cama"),
+        Metric.HEART_RATE to listOf("frequencia", "cardiac", "coracao", "batimento", "bpm", "pulso"),
+        Metric.OXYGEN to listOf("spo", "oxig", "saturac")
+    )
+
+    fun topics(question: String): Set<Metric> {
+        val plain = OutputGuard.strip(question)
+        return KEYWORDS.filter { (_, words) -> words.any { plain.contains(it) } }.keys
+    }
+
+    fun relevant(question: String, findings: List<Finding>): List<Finding> {
+        val t = topics(question)
+        return if (t.isEmpty()) findings else findings.filter { it.metric in t }
     }
 }
 

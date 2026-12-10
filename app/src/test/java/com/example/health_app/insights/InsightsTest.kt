@@ -107,4 +107,43 @@ class InsightsTest {
         val p = ChatPrompt.build(facts, "Como foi meu sono?")
         assertTrue(p.contains("Pergunta: Como foi meu sono?") && p.contains(facts[1].text))
     }
+
+    @Test fun questionsOnlyGetFactsOfTheirTopic() {
+        assertEquals(listOf(facts[1]), FactRouter.relevant("Como foi meu sono?", facts))
+        assertEquals(listOf(facts[0]), FactRouter.relevant("Qual dia andei mais?", facts))
+        assertEquals(facts, FactRouter.relevant("Me conte algo", facts))
+    }
+
+    private fun kb(): List<Doc> {
+        val days = (29 downTo 0).map { i ->
+            val d = today.minusDays(i.toLong())
+            DailySteps(d, when (i) { 2 -> 15000L; 4 -> null; else -> 8000L })
+        }
+        return KnowledgeBase.build(today, emptyList(), LoadState.Data(StatsCalculator.steps(days)!!),
+            LoadState.Empty, LoadState.Empty, LoadState.Empty)
+    }
+
+    @Test fun ragFindsTheDayAskedFor() {
+        val r = Retriever.retrieve("Quantos passos dei ontem?", kb(), today)
+        assertTrue(r.any { it.text == "ter, 08/12: 8.000 passos." })
+    }
+
+    @Test fun ragFindsTheBestDayInTheWholeMonth() {
+        val r = Retriever.retrieve("Qual dia andei mais?", kb(), today)
+        assertTrue(r.any { it.text.startsWith("seg, 07/12: 15.000 passos") })
+    }
+
+    @Test fun ragUnderstandsDatesAndWeekdays() {
+        assertEquals(LocalDate.of(2026, 12, 5)..LocalDate.of(2026, 12, 5), Retriever.dateRange("e no dia 05/12?", today))
+        assertEquals(LocalDate.of(2026, 12, 7)..LocalDate.of(2026, 12, 7), Retriever.dateRange("e na segunda?", today))
+        assertEquals(LocalDate.of(2026, 11, 30)..LocalDate.of(2026, 12, 6), Retriever.dateRange("e na semana passada?", today))
+        val r = Retriever.retrieve("Quantos passos no dia 05/12?", kb(), today)
+        assertTrue(r.map { it.text }.toString(), r.any { it.text == "sáb, 05/12: sem registro de passos." })
+        assertTrue("só o dia e o resumo do mês: $r", r.size <= 3)
+    }
+
+    @Test fun ragRespectsTheBudget() {
+        val r = Retriever.retrieve("Me fale dos passos do mês", kb(), today, budget = 300)
+        assertTrue(r.sumOf { it.text.length } <= 300)
+    }
 }

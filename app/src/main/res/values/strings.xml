@@ -280,7 +280,7 @@
     <string name="insights_metric_oxygen">SpO₂</string>
     <string name="assistant_title">Assistente</string>
     <string name="assistant_subtitle">Experimental · roda no celular, sem internet</string>
-    <string name="assistant_welcome">Olá! Posso responder perguntas sobre seus registros da última semana: passos, sono, frequência cardíaca e SpO₂.\n\nNão falo sobre doenças, sintomas, diagnósticos ou remédios. As respostas são escritas por IA e podem conter erros; os números são conferidos com seus registros antes de aparecer.</string>
+    <string name="assistant_welcome">Olá! Posso responder perguntas sobre seus registros da última semana: passos, sono, frequência cardíaca e SpO₂.\n\nConsulto seus registros completos dos últimos 30 dias: dá para perguntar sobre um dia (\"ontem\", \"segunda\", \"05/12\"), uma semana ou o mês. Não falo sobre doenças, sintomas, diagnósticos ou remédios. As respostas são escritas por IA e podem conter erros; os números são conferidos com seus registros antes de aparecer.</string>
     <string name="assistant_blocked">Não posso falar sobre doenças, sintomas, diagnósticos ou remédios, nem dizer se um valor é normal. Posso contar o que aparece nos seus registros de passos, sono, frequência cardíaca e SpO₂. Para dúvidas de saúde, procure um profissional.</string>
     <string name="assistant_too_long">A pergunta ficou longa demais. Tente algo mais curto, por exemplo: \"Quantos passos dei por dia?\"</string>
     <string name="assistant_hint">Pergunte sobre seus registros</string>
@@ -301,6 +301,12 @@
     <string name="assistant_checked">Números conferidos com seus registros</string>
     <string name="assistant_rejected">Resposta descartada: %1$s. Toque para ver o texto.</string>
     <string name="assistant_rejected_title">Texto descartado</string>
+    <string name="assistant_sources_title">Registros consultados</string>
+    <string name="assistant_sources_header">Registros que a IA recebeu para responder:</string>
+    <plurals name="assistant_checked_sources">
+        <item quantity="one">Conferido · %d registro consultado · toque para ver</item>
+        <item quantity="other">Conferido · %d registros consultados · toque para ver</item>
+    </plurals>
     <string name="assistant_failed">Não foi possível responder. O celular pode estar sem memória livre ou o arquivo do modelo é incompatível.</string>
     <string name="assistant_cancelled">Interrompido</string>
     <string name="assistant_you">Você</string>

@@ -50,6 +50,8 @@ class AssistantFragment : Fragment(), ScrollableTab {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         b.messages.layoutManager = LinearLayoutManager(requireContext()).apply { stackFromEnd = true }
         b.messages.adapter = adapter
+        // Sem animação de troca: o texto em streaming muda a cada pedaço e a animação duplicava o balão
+        (b.messages.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)?.supportsChangeAnimations = false
 
         b.toolbar.setOnMenuItemClickListener {
             when (it.itemId) {
@@ -118,7 +120,9 @@ class AssistantFragment : Fragment(), ScrollableTab {
         importing?.progress?.let { b.modelProgress.isIndeterminate = false; b.modelProgress.setProgressCompat((it * 100).toInt(), true) }
 
         val canAsk = ready && ui.findings != null
-        b.suggestionsScroll.isVisible = canAsk && !ui.busy
+        // Sugestões ficam sempre no lugar (sem pular o layout); só desativam enquanto responde
+        b.suggestionsScroll.isVisible = canAsk
+        for (i in 0 until b.suggestions.childCount) b.suggestions.getChildAt(i).isEnabled = !ui.busy
         b.input.isEnabled = canAsk && !ui.busy
         b.btnSend.isEnabled = canAsk || ui.busy
         b.btnSend.setIconResource(if (ui.busy) R.drawable.ic_stop else R.drawable.ic_send)
@@ -200,7 +204,8 @@ class AssistantFragment : Fragment(), ScrollableTab {
                 MessageStatus.Static -> null
                 MessageStatus.LoadingModel -> getString(R.string.assistant_loading_model)
                 MessageStatus.Writing -> getString(R.string.assistant_writing)
-                MessageStatus.Checked -> getString(R.string.assistant_checked)
+                MessageStatus.Checked -> if (m.sources.isEmpty()) getString(R.string.assistant_checked)
+                    else resources.getQuantityString(R.plurals.assistant_checked_sources, m.sources.size, m.sources.size)
                 is MessageStatus.Rejected -> getString(R.string.assistant_rejected, st.reason)
                 MessageStatus.Failed -> getString(R.string.assistant_failed)
                 MessageStatus.Cancelled -> getString(R.string.assistant_cancelled)
@@ -216,9 +221,19 @@ class AssistantFragment : Fragment(), ScrollableTab {
                 getString(if (user) R.string.assistant_you else R.string.assistant_ai), m.text.ifEmpty { null }, meta
             ).joinToString(". ")
             h.v.root.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-            if (st is MessageStatus.Rejected) {
+            val sources = m.sources.takeIf { it.isNotEmpty() && (st == MessageStatus.Checked || st is MessageStatus.Rejected) }
+            if (st is MessageStatus.Rejected || sources != null) {
                 h.v.bubble.setOnClickListener {
-                    MaterialAlertDialogBuilder(ctx).setTitle(R.string.assistant_rejected_title).setMessage(st.raw)
+                    val body = buildString {
+                        if (st is MessageStatus.Rejected) append(st.raw).append("\n\n")
+                        sources?.let { list ->
+                            append(getString(R.string.assistant_sources_header)).append("\n")
+                            list.forEach { append("• ").append(it).append("\n") }
+                        }
+                    }.trim()
+                    MaterialAlertDialogBuilder(ctx)
+                        .setTitle(if (st is MessageStatus.Rejected) R.string.assistant_rejected_title else R.string.assistant_sources_title)
+                        .setMessage(body)
                         .setPositiveButton(R.string.common_ok, null).show()
                 }
             } else {

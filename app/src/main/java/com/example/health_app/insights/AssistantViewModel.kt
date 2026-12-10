@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.health_app.data.HealthRepository
+import com.example.health_app.data.LoadState
+import com.example.health_app.data.StatsCalculator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -38,16 +40,32 @@ sealed interface MessageStatus {
     object Cancelled : MessageStatus
 }
 
-data class ChatMessage(val id: Long, val role: Role, val text: String, val status: MessageStatus = MessageStatus.Static)
+/** [sources]: registros que o RAG entregou ao modelo para esta resposta (mostrados ao tocar no balão). */
+data class ChatMessage(
+    val id: Long,
+    val role: Role,
+    val text: String,
+    val status: MessageStatus = MessageStatus.Static,
+    val sources: List<String> = emptyList()
+)
 
 data class AssistantUi(
     val messages: List<ChatMessage> = emptyList(),
-    val findings: List<Finding>? = null,          // null = carregando
+    val findings: List<Finding>? = null,          // resumo da semana; null = carregando
+    val knowledge: List<Doc> = emptyList(),       // base do RAG: registros completos em texto
     val model: ModelState = ModelState.Missing,
     val busy: Boolean = false
 )
 
 /** Chat com o modelo local. Cada pergunta recebe só os fatos da semana; respostas passam pelo OutputGuard. */
+private fun <T, R> LoadState<T>.map(f: (T) -> R?): LoadState<R> = when (this) {
+    is LoadState.Data -> f(value)?.let { LoadState.Data(it) } ?: LoadState.Empty
+    LoadState.Loading -> LoadState.Loading
+    LoadState.Empty -> LoadState.Empty
+    LoadState.NoPermission -> LoadState.NoPermission
+    is LoadState.Error -> this
+}
+
 class AssistantViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = HealthRepository(app)
@@ -64,14 +82,18 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
 
     fun loadFindings() {
         viewModelScope.launch {
+            val today = LocalDate.now()
             val steps = async { repo.loadSteps(30) }
-            val sleep = async { repo.loadSleep(7) }
+            val sleep30 = async { repo.loadSleep(30) }
             val heart = async { repo.loadHeartRate() }
-            val oxygen = async { repo.loadOxygen(7) }
-            val findings = InsightRules.build(
-                InsightInput(LocalDate.now(), steps.await(), sleep.await(), heart.await(), oxygen.await())
-            )
-            _ui.update { it.copy(findings = findings) }
+            val oxygen30 = async { repo.loadOxygen(30) }
+            // Semana derivada dos mesmos 30 dias (uma leitura só por tipo)
+            val first7 = today.minusDays(6)
+            val sleep7 = sleep30.await().map { s -> StatsCalculator.sleep(s.sessions.filter { !it.end.toLocalDate().isBefore(first7) }) }
+            val oxygen7 = oxygen30.await().map { o -> StatsCalculator.oxygen(o.readings.filter { !it.time.toLocalDate().isBefore(first7) }) }
+            val findings = InsightRules.build(InsightInput(today, steps.await(), sleep7, heart.await(), oxygen7))
+            val knowledge = KnowledgeBase.build(today, findings, steps.await(), sleep30.await(), heart.await(), oxygen30.await())
+            _ui.update { it.copy(findings = findings, knowledge = knowledge) }
         }
     }
 
@@ -120,11 +142,15 @@ class AssistantViewModel(app: Application) : AndroidViewModel(app) {
                         .also { ensureActive() }
                 }
                 edit(id) { it.copy(status = MessageStatus.Writing) }
-                val prompt = if (summary) InsightPrompt.build(findings) else ChatPrompt.build(findings, q)
+                // Resumo: fatos da semana. Pergunta livre: RAG busca os registros relevantes na base completa
+                val facts = if (summary) findings
+                else Retriever.retrieve(q, _ui.value.knowledge, LocalDate.now()).map { Finding(it.metric, it.text) }
+                edit(id) { it.copy(sources = facts.map { f -> f.text }) }
+                val prompt = if (summary) InsightPrompt.build(facts) else ChatPrompt.build(facts, q)
                 val raw = engine.generate(prompt, maxChars = OutputGuard.MAX_LENGTH + 100) { partial ->
                     edit(id) { it.copy(text = OutputGuard.clean(partial)) }
                 }
-                val checked = OutputGuard.check(raw, findings, extraAllowed = q)
+                val checked = OutputGuard.check(raw, facts, extraAllowed = q)
                 edit(id) {
                     when (checked) {
                         is GuardResult.Ok -> it.copy(text = checked.text, status = MessageStatus.Checked)
