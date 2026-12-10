@@ -271,4 +271,45 @@
     <string name="sleep_selected">%1$s → %2$s: %3$s</string>
     <string name="sleep_session_summary">%1$s · efetivo %2$s</string>
     <string name="sleep_session_details">Início: %1$s\nTérmino: %2$s\nDuração da sessão: %3$s\nSono efetivo: %4$s</string>
+
+    <!-- Protótipo: assistente com IA local -->
+    <string name="nav_assistant">Assistente</string>
+    <string name="insights_metric_steps">Passos</string>
+    <string name="insights_metric_sleep">Sono</string>
+    <string name="insights_metric_heart">Frequência cardíaca</string>
+    <string name="insights_metric_oxygen">SpO₂</string>
+    <string name="assistant_title">Assistente</string>
+    <string name="assistant_subtitle">Experimental · roda no celular, sem internet</string>
+    <string name="assistant_welcome">Olá! Posso responder perguntas sobre seus registros da última semana: passos, sono, frequência cardíaca e SpO₂.\n\nNão falo sobre doenças, sintomas, diagnósticos ou remédios. As respostas são escritas por IA e podem conter erros; os números são conferidos com seus registros antes de aparecer.</string>
+    <string name="assistant_blocked">Não posso falar sobre doenças, sintomas, diagnósticos ou remédios, nem dizer se um valor é normal. Posso contar o que aparece nos seus registros de passos, sono, frequência cardíaca e SpO₂. Para dúvidas de saúde, procure um profissional.</string>
+    <string name="assistant_too_long">A pergunta ficou longa demais. Tente algo mais curto, por exemplo: \"Quantos passos dei por dia?\"</string>
+    <string name="assistant_hint">Pergunte sobre seus registros</string>
+    <string name="assistant_send">Enviar</string>
+    <string name="assistant_stop">Parar</string>
+    <string name="assistant_facts">Fatos usados</string>
+    <string name="assistant_facts_caption">Calculados pelo app, sem IA. São a única informação que o assistente recebe.</string>
+    <string name="assistant_facts_loading">Ainda carregando seus registros…</string>
+    <string name="assistant_clear">Limpar conversa</string>
+    <string name="assistant_change_model">Trocar modelo de IA</string>
+    <string name="assistant_pick_model">Escolher arquivo</string>
+    <string name="assistant_model_missing">Para conversar, instale o modelo de IA: escolha o arquivo .task (cerca de 500 MB) baixado no celular. Ele fica só no aparelho.</string>
+    <string name="assistant_model_importing">Copiando o modelo para o app…</string>
+    <string name="assistant_model_importing_pct">Copiando o modelo para o app… %1$d%%</string>
+    <string name="assistant_model_import_failed">Não foi possível usar esse arquivo. Escolha um modelo no formato .task.</string>
+    <string name="assistant_loading_model">Preparando a IA. Na primeira pergunta, leva alguns segundos…</string>
+    <string name="assistant_writing">Escrevendo…</string>
+    <string name="assistant_checked">Números conferidos com seus registros</string>
+    <string name="assistant_rejected">Resposta descartada: %1$s. Toque para ver o texto.</string>
+    <string name="assistant_rejected_title">Texto descartado</string>
+    <string name="assistant_failed">Não foi possível responder. O celular pode estar sem memória livre ou o arquivo do modelo é incompatível.</string>
+    <string name="assistant_cancelled">Interrompido</string>
+    <string name="assistant_you">Você</string>
+    <string name="assistant_ai">Assistente</string>
+    <string name="suggest_summary">Resuma minha semana</string>
+    <string name="suggest_steps">Quantos passos dei por dia?</string>
+    <string name="suggest_best_day">Qual dia andei mais?</string>
+    <string name="suggest_sleep">Como foi meu sono?</string>
+    <string name="suggest_bedtime">Que horas costumo dormir?</string>
+    <string name="suggest_heart">E minha frequência cardíaca hoje?</string>
+    <string name="suggest_oxygen">Qual foi minha última SpO₂?</string>
 </resources>
