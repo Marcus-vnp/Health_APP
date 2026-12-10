@@ -1,15 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tokens de cor — tema ESCURO (referência do briefing). -->
 <resources>
-    <!-- Paleta do app (tema escuro) -->
-    <color name="health_primary">#53DBC9</color>
-    <color name="health_on_primary">#003732</color>
-    <color name="health_primary_container">#005048</color>
-    <color name="health_on_primary_container">#BDEFE6</color>
-    <color name="health_secondary_container">#314B47</color>
-    <color name="health_on_secondary_container">#CCE8E2</color>
-    <color name="health_background">#0E1514</color>
-    <color name="health_on_background">#DEE4E1</color>
-    <color name="health_surface_variant">#1C2826</color>
-    <color name="health_on_surface_variant">#BEC9C6</color>
-    <color name="health_outline_variant">#3F4947</color>
+    <color name="hc_background">#101218</color>
+    <color name="hc_surface">#1C202B</color>
+    <color name="hc_surface_high">#252A37</color>
+    <color name="hc_on_surface">#F3F4F6</color>
+    <color name="hc_on_surface_variant">#ADB5C5</color>
+    <color name="hc_outline">#7A8296</color>
+    <color name="hc_outline_variant">#2E3342</color>
+
+    <color name="hc_primary">#C4B5FD</color>
+    <color name="hc_on_primary">#2A1A66</color>
+    <color name="hc_primary_container">#3A3358</color>
+    <color name="hc_on_primary_container">#E9E3FB</color>
+
+    <color name="hc_error">#FFB4AB</color>
+    <color name="hc_on_error">#690005</color>
+    <color name="hc_error_container">#4A1F1F</color>
+    <color name="hc_on_error_container">#FFDAD6</color>
+    <color name="hc_warning_container">#3D3420</color>
+    <color name="hc_on_warning_container">#FFE7B3</color>
+
+    <color name="hc_activity">#6EE7B7</color>
+    <color name="hc_heart">#FDA4AF</color>
+    <color name="hc_sleep">#93B5FF</color>
+    <color name="hc_oxygen">#67E8F9</color>
 </resources>

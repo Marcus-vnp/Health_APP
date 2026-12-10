@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:paddingHorizontal="4dp"
+        app:title="@string/settings_title" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/screen_margin"
+            android:paddingBottom="@dimen/space_4">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:layout_marginBottom="@dimen/space_2"
+                android:layout_marginStart="@dimen/space_1"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_appearance"
+                android:textAppearance="@style/TextAppearance.HealthApp.Overline" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/list_divider"
+                    android:orientation="vertical"
+                    android:showDividers="middle">
+                    <include android:id="@+id/rowTheme" layout="@layout/view_list_row" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:layout_marginBottom="@dimen/space_2"
+                android:layout_marginStart="@dimen/space_1"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_accessibility"
+                android:textAppearance="@style/TextAppearance.HealthApp.Overline" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/list_divider"
+                    android:orientation="vertical"
+                    android:showDividers="middle">
+                    <include android:id="@+id/rowA11ySystem" layout="@layout/view_list_row" />
+                    <include android:id="@+id/rowA11yInfo" layout="@layout/view_list_row" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:layout_marginBottom="@dimen/space_2"
+                android:layout_marginStart="@dimen/space_1"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_data"
+                android:textAppearance="@style/TextAppearance.HealthApp.Overline" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/list_divider"
+                    android:orientation="vertical"
+                    android:showDividers="middle">
+                    <include android:id="@+id/rowPermissions" layout="@layout/view_list_row" />
+                    <include android:id="@+id/rowPrivacy" layout="@layout/view_list_row" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:layout_marginBottom="@dimen/space_2"
+                android:layout_marginStart="@dimen/space_1"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_help"
+                android:textAppearance="@style/TextAppearance.HealthApp.Overline" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/list_divider"
+                    android:orientation="vertical"
+                    android:showDividers="middle">
+                    <include android:id="@+id/rowFaq" layout="@layout/view_list_row" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:layout_marginBottom="@dimen/space_2"
+                android:layout_marginStart="@dimen/space_1"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_about"
+                android:textAppearance="@style/TextAppearance.HealthApp.Overline" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/list_divider"
+                    android:orientation="vertical"
+                    android:showDividers="middle">
+                    <include android:id="@+id/rowAbout" layout="@layout/view_list_row" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <include layout="@layout/view_disclaimer" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

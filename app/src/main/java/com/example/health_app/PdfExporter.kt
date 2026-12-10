@@ -40,6 +40,7 @@ class PdfExporter(context: Context) {
             saveLegacy(fileName, bytes)
         }
 
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
     private fun saveWithMediaStore(fileName: String, bytes: ByteArray): Uri {
         val resolver = appContext.contentResolver
         val values = ContentValues().apply {

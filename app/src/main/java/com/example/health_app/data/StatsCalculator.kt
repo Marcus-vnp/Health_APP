@@ -30,6 +30,21 @@ object StatsCalculator {
         )
     }
 
+    // Garante um item por dia no período, mesmo quando o Health Connect não devolve o dia.
+    // Dia ausente = null (sem registro); 0 registrado continua 0.
+    fun fillDays(first: java.time.LocalDate, days: Int, values: Map<java.time.LocalDate, Long?>): List<DailySteps> =
+        (0 until days).map { i ->
+            val d = first.plusDays(i.toLong())
+            DailySteps(d, values[d])
+        }
+
+    fun oxygen(readings: List<OxygenReading>): OxygenStats? {
+        if (readings.isEmpty()) return null
+        val sorted = readings.sortedByDescending { it.time }
+        val values = sorted.map { it.percentage }
+        return OxygenStats(sorted, sorted.first(), values.average(), values.min(), values.max())
+    }
+
     fun heartRate(samples: List<BpmSample>): HeartRateStats? {
         if (samples.isEmpty()) return null
         val values = samples.map { it.bpm }
