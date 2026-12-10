@@ -9,7 +9,7 @@ import com.example.health_app.ui.BaseActivity
 import com.google.android.material.navigation.NavigationBarView
 
 /**
- * Tela principal: navegação entre Início, Estatísticas, Relatórios e Ajustes.
+ * Tela principal: navegação entre Início, Estatísticas, Relatórios, Assistente e Ajustes.
  * NavigationBar em telas compactas e NavigationRail a partir de 600 dp (layout-w600dp).
  */
 class MainActivity : BaseActivity() {
@@ -51,6 +51,7 @@ class MainActivity : BaseActivity() {
     private fun create(id: Int): Fragment = when (id) {
         R.id.nav_stats -> StatsFragment()
         R.id.nav_reports -> ReportsFragment()
+        R.id.nav_assistant -> com.example.health_app.insights.AssistantFragment()
         R.id.nav_settings -> SettingsFragment()
         else -> HomeFragment()
     }
@@ -87,6 +88,6 @@ class MainActivity : BaseActivity() {
     companion object {
         const val EXTRA_TAB = "tab"
         private const val KEY_TAB = "selected_tab"
-        private val TABS = listOf(R.id.nav_home, R.id.nav_stats, R.id.nav_reports, R.id.nav_settings)
+        private val TABS = listOf(R.id.nav_home, R.id.nav_stats, R.id.nav_reports, R.id.nav_assistant, R.id.nav_settings)
     }
 }

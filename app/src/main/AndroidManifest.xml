@@ -58,7 +58,8 @@
         <!-- Tela principal com navegação inferior (Início, Estatísticas, Relatórios, Ajustes) -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -93,6 +94,11 @@
             android:parentActivityName=".MainActivity" />
         <activity
             android:name=".FaqActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <!-- Ajustes › Modelos de IA: importar, testar, escolher e excluir modelos locais -->
+        <activity
+            android:name=".models.ModelManagerActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 

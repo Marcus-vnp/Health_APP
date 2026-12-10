@@ -1,0 +1,9 @@
+# Conversão (Colab ou Linux x86_64). Versões conferidas em 2026-12.
+litert-torch==0.10.0      # conversor oficial Gemma 3 -> TF Lite (traz torch, ai-edge-litert, ai-edge-quantizer)
+mediapipe>=0.10.24        # bundler .task (se conflitar, use outro ambiente e --bundle-python)
+transformers>=4.50        # referência em PyTorch e comparação de tokenizer
+sentencepiece
+safetensors
+numpy
+# Só se o backup tiver apenas o adaptador LoRA:
+# peft

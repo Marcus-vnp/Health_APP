@@ -9,11 +9,14 @@ android {
     }
 
     defaultConfig {
+        // A biblioteca de IA traz ~100 MB de código nativo por arquitetura; mantém só celulares
+        // ARM 64 bits e o emulador x86_64
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         applicationId = "com.example.health_app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -50,6 +53,11 @@ dependencies {
 
     // API HEALTH CONNECTION
     implementation(libs.androidx.connect.client)
+
+    // IA local (protótipo): MediaPipe LLM Inference roda o Gemma no aparelho, sem internet
+    implementation(libs.mediapipe.tasks.genai)
+    // Leitura do manifest.json dos pacotes de modelo (API de árvore, sem plugin de serialização)
+    implementation(libs.kotlinx.serialization.json)
 
     // Kotlin + coroutines (Workers)
     implementation("androidx.work:work-runtime-ktx:${work_version}")

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Um fato calculado pelo app: indicador + frase. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_4"
+    android:paddingVertical="@dimen/space_3"
+    android:screenReaderFocusable="true"
+    tools:targetApi="p">
+
+    <TextView
+        android:id="@+id/metric"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:drawablePadding="@dimen/space_2"
+        android:gravity="center_vertical"
+        android:textAppearance="@style/TextAppearance.HealthApp.Overline"
+        tools:text="Passos" />
+
+    <TextView
+        android:id="@+id/text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textAppearance="@style/TextAppearance.HealthApp.BodyMedium"
+        tools:text="Média de 10.394 passos por dia nos últimos 7 dias (6 de 7 dias com registro)." />
+</LinearLayout>

@@ -43,7 +43,16 @@ class HealthRepository(context: Context) {
     }
 
     // Média de BPM pelo proprio Helath Connection
-    suspend fun loadAverageBpmToday(): LoadState<Long> = load(heartRatePermission) {
+    private val alt: AlternativeHealthSource? get() = AlternativeSources.current
+
+    private fun <T> wrap(value: T?): LoadState<T> = if (value == null) LoadState.Empty else LoadState.Data(value)
+
+    suspend fun loadAverageBpmToday(): LoadState<Long> {
+        alt?.heartRate(LocalDate.now())?.let { s -> return wrap(StatsCalculator.heartRate(s)?.average?.roundToInt()?.toLong()) }
+        return loadAverageBpmTodayHc()
+    }
+
+    private suspend fun loadAverageBpmTodayHc(): LoadState<Long> = load(heartRatePermission) {
         val start = LocalDate.now().atStartOfDay(zone).toInstant()
         client.aggregate(
             AggregateRequest(
@@ -54,7 +63,13 @@ class HealthRepository(context: Context) {
     }
 
     // Passos de hoje. Sem registro -> Empty (não vira 0); 0 registrado continua 0.
-    suspend fun loadStepsToday(): LoadState<Long> = load(stepsPermission) {
+    suspend fun loadStepsToday(): LoadState<Long> {
+        val today = LocalDate.now()
+        alt?.steps(today)?.let { return wrap(it[today]) }
+        return loadStepsTodayHc()
+    }
+
+    private suspend fun loadStepsTodayHc(): LoadState<Long> = load(stepsPermission) {
         val start = LocalDate.now().atStartOfDay(zone).toInstant()
         client.aggregate(
             AggregateRequest(
@@ -81,7 +96,13 @@ class HealthRepository(context: Context) {
         return AccessState(status, granted, REQUIRED)
     }
 
-    suspend fun loadSteps(days: Int): LoadState<StepsStats> = load(stepsPermission) {
+    suspend fun loadSteps(days: Int): LoadState<StepsStats> {
+        val first = LocalDate.now().minusDays(days - 1L)
+        alt?.steps(first)?.let { return wrap(StatsCalculator.steps(StatsCalculator.fillDays(first, days, it))) }
+        return loadStepsHc(days)
+    }
+
+    private suspend fun loadStepsHc(days: Int): LoadState<StepsStats> = load(stepsPermission) {
         val firstDay = LocalDate.now().minusDays(days - 1L)
         val start = firstDay.atStartOfDay()
         val buckets = client.aggregateGroupByPeriod(
@@ -95,7 +116,12 @@ class HealthRepository(context: Context) {
         StatsCalculator.steps(StatsCalculator.fillDays(firstDay, days, byDay))
     }
 
-    suspend fun loadHeartRate(date: LocalDate = LocalDate.now()): LoadState<HeartRateStats> =
+    suspend fun loadHeartRate(date: LocalDate = LocalDate.now()): LoadState<HeartRateStats> {
+        alt?.heartRate(date)?.let { return wrap(StatsCalculator.heartRate(it.sortedBy { s -> s.time })) }
+        return loadHeartRateHc(date)
+    }
+
+    private suspend fun loadHeartRateHc(date: LocalDate): LoadState<HeartRateStats> =
         load(heartRatePermission) {
             val start = date.atStartOfDay(zone).toInstant()
             val end = date.plusDays(1).atStartOfDay(zone).toInstant()
@@ -107,7 +133,12 @@ class HealthRepository(context: Context) {
             StatsCalculator.heartRate(samples)
         }
 
-    suspend fun loadSleep(days: Int): LoadState<SleepStats> = load(sleepPermission) {
+    suspend fun loadSleep(days: Int): LoadState<SleepStats> {
+        alt?.sleep(LocalDate.now().minusDays(days - 1L))?.let { return wrap(StatsCalculator.sleep(it.sortedBy { s -> s.start })) }
+        return loadSleepHc(days)
+    }
+
+    private suspend fun loadSleepHc(days: Int): LoadState<SleepStats> = load(sleepPermission) {
         val firstDay = LocalDate.now().minusDays(days - 1L)
         val start = firstDay.atStartOfDay(zone).toInstant()
         val sessions = readAll<SleepSessionRecord>(TimeRangeFilter.between(start, Instant.now()))
@@ -116,7 +147,12 @@ class HealthRepository(context: Context) {
         StatsCalculator.sleep(sessions)
     }
 
-    suspend fun loadLatestOxygen(): LoadState<OxygenReading> = load(oxygenPermission) {
+    suspend fun loadLatestOxygen(): LoadState<OxygenReading> {
+        alt?.oxygen(LocalDate.now().minusDays(7))?.let { r -> return wrap(r.maxByOrNull { it.time }) }
+        return loadLatestOxygenHc()
+    }
+
+    private suspend fun loadLatestOxygenHc(): LoadState<OxygenReading> = load(oxygenPermission) {
         val now = Instant.now()
         val record = client.readRecords(
             ReadRecordsRequest(
@@ -130,7 +166,12 @@ class HealthRepository(context: Context) {
     }
 
     // Todas as medições de SpO2 dos últimos [days] dias (hoje incluso)
-    suspend fun loadOxygen(days: Int): LoadState<OxygenStats> = load(oxygenPermission) {
+    suspend fun loadOxygen(days: Int): LoadState<OxygenStats> {
+        alt?.oxygen(LocalDate.now().minusDays(days - 1L))?.let { return wrap(StatsCalculator.oxygen(it)) }
+        return loadOxygenHc(days)
+    }
+
+    private suspend fun loadOxygenHc(days: Int): LoadState<OxygenStats> = load(oxygenPermission) {
         val start = LocalDate.now().minusDays(days - 1L).atStartOfDay(zone).toInstant()
         val readings = readAll<OxygenSaturationRecord>(TimeRangeFilter.between(start, Instant.now()))
             .map { it.toReading() }

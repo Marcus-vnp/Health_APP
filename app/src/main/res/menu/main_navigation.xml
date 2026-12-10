@@ -3,5 +3,6 @@
     <item android:id="@+id/nav_home" android:icon="@drawable/ic_home" android:title="@string/nav_home" />
     <item android:id="@+id/nav_stats" android:icon="@drawable/ic_bar_chart" android:title="@string/nav_stats" />
     <item android:id="@+id/nav_reports" android:icon="@drawable/ic_report" android:title="@string/nav_reports" />
+    <item android:id="@+id/nav_assistant" android:icon="@drawable/ic_chat" android:title="@string/nav_assistant" />
     <item android:id="@+id/nav_settings" android:icon="@drawable/ic_settings" android:title="@string/nav_settings" />
 </menu>
